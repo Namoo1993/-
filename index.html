@@ -304,6 +304,19 @@ table.rf-tbl{min-width:760px;table-layout:auto;font-size:12.5px}
 .rf-st.ok{background:var(--green-bg);border-color:var(--green-bd);color:var(--green)}
 .rf-st.ng{background:#fde8e8;border-color:#e8aaaa;color:#c0392b}
 .rf-st.dry{background:#fff8e6;border-color:#e8c47a;color:#7a4800}
+.rf-crumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text3);margin-bottom:10px;flex-wrap:wrap}
+.rf-crumb a{color:var(--text2);cursor:pointer;text-decoration:none}.rf-crumb a:hover{color:var(--green);text-decoration:underline}
+.rf-crumb b{color:var(--text)}
+.mf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:12px}
+.mf-card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 12px 12px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:all .12s}
+.mf-card:hover{border-color:var(--text3);transform:translateY(-2px)}
+.mf-card.cur{border-color:var(--green-bd);background:var(--green-bg)}
+.mf-card.add{border-style:dashed;box-shadow:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:132px}
+.mf-ico{font-size:40px;line-height:1;margin-bottom:6px}
+.mf-name{font-size:15px;font-weight:700}
+.mf-del{position:absolute;top:6px;right:6px;border:none;background:transparent;color:var(--text3);font-size:14px;cursor:pointer;padding:2px 6px;border-radius:4px;display:none}
+.mf-card:hover .mf-del{display:block}.mf-del:hover{background:#fde8e8;color:#c0392b}
+.mf-stat{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:6px}
 </style>
 </head>
 <body>
@@ -2464,6 +2477,44 @@ function avatarSVG(av,size,bgSeed){
 ══════════════════════════════════════════ */
 const RATE_BUCKET='rate-files';
 let rateFiles=[], rateMonth='', rateShipper='', rateChecked=new Set(), rateDry=false;
+/* rateMonth = 지금 열어 둔 월 폴더('YYYY-MM'). ''이면 담당자의 월 폴더 목록 화면 */
+function ymNow(add){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+(add||0)); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
+/* 빈 월 폴더도 남도록 담당자 기록(rate_staff.avatar.folders)에 월 목록을 저장 */
+function staffMonths(p){
+  const set=new Set([...(p.avatar&&p.avatar.folders||[]),...staffFiles(p.id).map(f=>f.month).filter(Boolean)]);
+  return [...set].sort().reverse();
+}
+async function saveStaffFolders(p,folders){
+  const av=Object.assign({},p.avatar,{folders:[...new Set(folders)].sort()});
+  await sbPatch('rate_staff',p.id,{avatar:av}); p.avatar=av;
+}
+async function createMonthFolder(){
+  const p=rateStaff.find(x=>x.id===rateOpenId); if(!p) return;
+  const have=staffMonths(p);
+  let def=ymNow(1); for(let k=1;have.includes(def)&&k<24;k++) def=ymNow(k+1);
+  const v=(prompt(`${p.name} 담당자에게 만들 월 폴더 (예: ${def})`,def)||'').trim();
+  if(!v) return;
+  const m=v.match(/^(\d{4}|\d{2})[-./\s년]*(\d{1,2})/);
+  if(!m||+m[2]<1||+m[2]>12){ showToast('월 형식이 올바르지 않습니다 (예: 2026-12)'); return; }
+  const ym=`${m[1].length===2?2000+ +m[1]:m[1]}-${String(+m[2]).padStart(2,'0')}`;
+  if(have.includes(ym)){ openMonthFolder(ym); return; }
+  try{ await saveStaffFolders(p,[...((p.avatar&&p.avatar.folders)||[]),ym]); openMonthFolder(ym); showToast(`${ymLabelK(ym)} 폴더를 만들었습니다`); }
+  catch(e){ showToast('폴더 만들기 실패: '+e.message); }
+}
+async function deleteMonthFolder(ym,ev){
+  if(ev) ev.stopPropagation();
+  const p=rateStaff.find(x=>x.id===rateOpenId); if(!p) return;
+  const files=staffFiles(p.id).filter(f=>f.month===ym);
+  if(!confirm(files.length?`${ymLabelK(ym)} 폴더와 안의 파일 ${files.length}개를 모두 삭제할까요?`:`${ymLabelK(ym)} 폴더를 삭제할까요?`)) return;
+  try{
+    for(const f of files){ await stDel(f.path).catch(()=>{}); await sbDelete('rate_files',f.id); rateChecked.delete(f.id); }
+    rateFiles=rateFiles.filter(f=>!files.includes(f));
+    await saveStaffFolders(p,((p.avatar&&p.avatar.folders)||[]).filter(x=>x!==ym));
+    if(rateMonth===ym) rateMonth='';
+    renderRate(); showToast(`${ymLabelK(ym)} 폴더를 삭제했습니다`);
+  }catch(e){ showToast('삭제 실패: '+e.message); }
+}
+function openMonthFolder(ym){ if(rateMonth!==ym){ rateShipper=''; rateChecked=new Set(); } rateMonth=ym; renderRate(); }
 function toggleRateCheck(id,on){ if(on) rateChecked.add(id); else rateChecked.delete(id); renderRate(); }
 function toggleRateCheckAll(on){ const p=rateStaff.find(x=>x.id===rateOpenId); if(!p) return; rateVisibleFiles(p.id).forEach(f=>on?rateChecked.add(f.id):rateChecked.delete(f.id)); renderRate(); }
 let iconExt={ready:false,version:''}, iconRun=null;
@@ -2506,8 +2557,8 @@ async function detectRateMonth(file){
     await loadXlsxLib();
     const wb=XLSX.read(await file.arrayBuffer(),{type:'array',bookSheets:true});
     const ms=wb.SheetNames.map(n=>{ const m=n.match(/(\d{2})\.(\d{1,2})월/); return m?`${2000+ +m[1]}-${String(+m[2]).padStart(2,'0')}`:''; }).filter(Boolean).sort();
-    return ms.pop()||'';
-  }catch(e){ return ''; }
+    return ms;
+  }catch(e){ return []; }
 }
 function ymLabelK(ym){ return ym?`${+ym.slice(0,4)%100}년 ${+ym.slice(5)}월`:'월 미지정'; }
 
@@ -2516,13 +2567,15 @@ async function onRateUpload(fileList){
   const files=[...fileList].filter(f=>/\.xlsx?$/i.test(f.name));
   if(!files.length){ showToast('엑셀 파일(.xlsx)만 올릴 수 있습니다'); return; }
   const status=document.getElementById('rate-upload-status');
-  let ok=0, fail=0;
+  let ok=0, fail=0; const warn=[];
   for(const [k,f] of files.entries()){
     status.innerHTML=`<span class="g-spin"></span>업로드 중… ${k+1}/${files.length} ${esc(f.name)}`;
     try{
       const {shipper,asNo}=parseRateFileName(f.name);
-      const now=new Date();
-      const ym=(await detectRateMonth(f))||rateMonth||`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+      const sheetMonths=await detectRateMonth(f);
+      /* 월 폴더 안에서 올리면 그 폴더 월로, 목록 화면에서 올리면 엑셀의 가장 늦은 'YY.M월' 시트로 분류 */
+      const ym=rateMonth||sheetMonths[sheetMonths.length-1]||ymNow(0);
+      if(rateMonth&&sheetMonths.length&&!sheetMonths.includes(rateMonth)) warn.push(`${f.name}: '${+rateMonth.slice(2,4)}.${+rateMonth.slice(5)}월' 시트 없음`);
       const same=rateFiles.find(x=>x.staff_id===p.id&&x.month===ym&&x.file_name===f.name);
       const id=same?same.id:(crypto.randomUUID?crypto.randomUUID():'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));
       const path=`${p.id}/${ym}/${id}.xlsx`;
@@ -2540,21 +2593,47 @@ async function onRateUpload(fileList){
   }
   status.textContent='';
   if(ok) showToast(`${ok}개 파일 저장 완료`+(fail?` · 실패 ${fail}개`:''));
+  if(warn.length) alert('ICON 입력 때 아래 파일은 이 폴더 월의 시트를 찾지 못합니다. 엑셀 시트 이름을 확인하세요.\n\n'+warn.join('\n'));
   renderRate();
 }
 
-function setRateMonth(ym){ rateMonth=ym; renderRate(); }
 function setRateShipper(s){ rateShipper=s; renderRate(); }
 
 function rateVisibleFiles(id){
   return staffFiles(id).filter(f=>(!rateMonth||f.month===rateMonth)&&(!rateShipper||f.shipper===rateShipper));
 }
 
+function renderMonthGrid(p){
+  const all=staffFiles(p.id), months=staffMonths(p), cur=ymNow(0);
+  const noMonth=all.filter(f=>!f.month);
+  const cards=months.map(m=>{
+    const fs=all.filter(f=>f.month===m), done=fs.filter(f=>f.icon_status==='완료').length, ng=fs.filter(f=>f.icon_status==='실패').length;
+    return `<div class="mf-card${m===cur?' cur':''}" onclick="openMonthFolder('${m}')">
+      <button class="mf-del" title="폴더 삭제" onclick="deleteMonthFolder('${m}',event)">✕</button>
+      <div class="mf-ico">${fs.length?'📂':'📁'}</div>
+      <div class="mf-name">${ymLabelK(m)}</div>
+      <div class="rate-sub">파일 ${fs.length}개${m===cur?' · 이번 달':''}</div>
+      ${fs.length?`<div class="mf-stat">${done?`<span class="rf-st ok">완료 ${done}</span>`:''}${ng?`<span class="rf-st ng">실패 ${ng}</span>`:''}${fs.length-done-ng?`<span class="rf-st">미입력 ${fs.length-done-ng}</span>`:''}</div>`:''}
+    </div>`;}).join('');
+  return `
+    <div class="rf-drop" id="rf-drop" onclick="document.getElementById('rf-input').click()"
+      ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')"
+      ondrop="event.preventDefault();this.classList.remove('over');onRateUpload(event.dataTransfer.files)">
+      📎 운임 파일(.xlsx)을 여기에 끌어다 놓으면 <b>엑셀의 'YY.M월' 시트를 보고 월 폴더에 자동으로 넣습니다</b>
+      <div class="rate-sub">특정 월에 넣으려면 아래 월 폴더를 열고 그 안에서 올리세요</div>
+    </div>
+    <input type="file" id="rf-input" accept=".xlsx,.xls" multiple style="display:none" onchange="onRateUpload(this.files);this.value=''">
+    <div class="g-info" id="rate-upload-status" style="margin:6px 0 10px"></div>
+    <div class="mf-grid">${cards}
+      <div class="mf-card add" onclick="createMonthFolder()"><div class="rate-plus" style="width:48px;height:48px;font-size:22px;margin-bottom:6px">＋</div><div class="rate-sub" style="font-size:13px">새 월 폴더</div></div>
+    </div>
+    ${noMonth.length?`<div class="g-info">월이 정해지지 않은 파일 ${noMonth.length}개: ${noMonth.map(f=>esc(f.file_name)).join(', ')}</div>`:''}`;
+}
+
 function renderRateFolderBody(p){
-  const all=staffFiles(p.id);
-  const months=[...new Set(all.map(f=>f.month).filter(Boolean))].sort().reverse();
-  if(rateMonth&&!months.includes(rateMonth)) rateMonth='';
-  const shippers=[...new Set(all.filter(f=>!rateMonth||f.month===rateMonth).map(f=>f.shipper))].sort((a,b)=>a.localeCompare(b,'ko'));
+  if(!rateMonth) return renderMonthGrid(p);
+  const all=staffFiles(p.id).filter(f=>f.month===rateMonth);
+  const shippers=[...new Set(all.map(f=>f.shipper))].sort((a,b)=>a.localeCompare(b,'ko'));
   if(rateShipper&&!shippers.includes(rateShipper)) rateShipper='';
   const list=rateVisibleFiles(p.id);
   const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
@@ -2563,19 +2642,18 @@ function renderRateFolderBody(p){
     :`<span class="rf-st ${f.icon_status==='완료'?'ok':f.icon_status==='실패'?'ng':'dry'}" title="${esc(fmtDate(f.icon_at))}">${esc(f.icon_status)}</span>`;
 
   const head=`
+    <div class="rf-crumb"><a onclick="openMonthFolder('')">📁 ${esc(p.name)}</a> › <b>📂 ${ymLabelK(rateMonth)}</b>
+      <span style="flex:1"></span><button class="tpl-btn" onclick="openMonthFolder('')">← 월 폴더 목록</button></div>
     <div class="rf-drop" id="rf-drop" onclick="document.getElementById('rf-input').click()"
       ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')"
       ondrop="event.preventDefault();this.classList.remove('over');onRateUpload(event.dataTransfer.files)">
-      📎 운임 파일(.xlsx)을 여기에 끌어다 놓거나 <b>클릭해서 업로드</b>하세요
-      <div class="rate-sub">파일 이름의 AS번호 앞부분을 화주명으로, 엑셀의 'YY.M월' 시트로 적용 월을 정합니다</div>
+      📎 <b>${ymLabelK(rateMonth)}</b> 폴더에 운임 파일(.xlsx)을 끌어다 놓거나 <b>클릭해서 업로드</b>하세요
+      <div class="rate-sub">파일 이름의 AS번호 앞부분을 화주명으로 씁니다 · 같은 파일 이름을 다시 올리면 덮어씁니다</div>
     </div>
     <input type="file" id="rf-input" accept=".xlsx,.xls" multiple style="display:none" onchange="onRateUpload(this.files);this.value=''">
     <div class="g-info" id="rate-upload-status" style="margin:6px 0 10px"></div>
     <div class="rf-filters">
-      <div class="g-seg">
-        <button class="tab-btn${!rateMonth?' active':''}" onclick="setRateMonth('')">전체 월</button>
-        ${months.map(m=>`<button class="tab-btn${m===rateMonth?' active':''}" onclick="setRateMonth('${m}')">${ymLabelK(m)}</button>`).join('')}
-      </div>
+      <div style="font-size:15px;font-weight:700">${ymLabelK(rateMonth)} <span class="rate-sub" style="font-weight:400">파일 ${all.length}개</span></div>
       <select class="tpl-select" onchange="setRateShipper(this.value)">
         <option value="">화주 전체 (${shippers.length})</option>
         ${shippers.map(s=>`<option value="${esc(s)}"${s===rateShipper?' selected':''}>${esc(s)}</option>`).join('')}
@@ -2603,7 +2681,7 @@ function renderRateFolderBody(p){
 
   const table=list.length?`
     <div class="tbl-wrap"><table class="rf-tbl">
-      <thead><tr><th style="width:34px;text-align:center"><input type="checkbox" title="전체 선택" ${allOn?'checked':''} onchange="toggleRateCheckAll(this.checked)"></th><th>화주</th><th>AS번호</th><th>적용 월</th><th>파일명</th><th>올린 날짜</th><th>ICON</th><th></th></tr></thead>
+      <thead><tr><th style="width:34px;text-align:center"><input type="checkbox" title="전체 선택" ${allOn?'checked':''} onchange="toggleRateCheckAll(this.checked)"></th><th>화주</th><th>AS번호</th><th title="바꾸면 다른 월 폴더로 옮겨집니다">적용 월(이동)</th><th>파일명</th><th>올린 날짜</th><th>ICON</th><th></th></tr></thead>
       <tbody>${list.map(f=>`<tr class="${rateChecked.has(f.id)?'rf-on':''}">
         <td style="text-align:center"><input type="checkbox" ${rateChecked.has(f.id)?'checked':''} onchange="toggleRateCheck('${f.id}',this.checked)"></td>
         <td class="rf-ship" style="cursor:pointer" onclick="toggleRateCheck('${f.id}',!rateChecked.has('${f.id}'))">${esc(f.shipper)}</td>
@@ -2614,14 +2692,14 @@ function renderRateFolderBody(p){
         <td>${stBadge(f)}</td>
         <td style="white-space:nowrap;text-align:right"><button class="act-btn" onclick="downloadRateFile('${f.id}')">다운로드</button> <button class="act-btn danger" onclick="deleteRateFile('${f.id}')">삭제</button></td>
       </tr>`).join('')}</tbody></table></div>`
-    :`<div class="g-empty">${all.length?'선택한 조건에 맞는 파일이 없습니다.':'아직 첨부된 파일이 없습니다.'}</div>`;
+    :`<div class="g-empty">${all.length?'선택한 화주의 파일이 없습니다.':`${ymLabelK(rateMonth)} 폴더가 비어 있습니다.<br>위에 운임 파일을 올리세요.`}</div>`;
 
   return head+iconBar+table;
 }
 
 async function changeRateFileMonth(id,ym){
   const f=rateFiles.find(x=>x.id===id); if(!f||!ym) return;
-  try{ await sbPatch('rate_files',id,{month:ym}); f.month=ym; renderRate(); showToast(`${ymLabelK(ym)}로 옮겼습니다`); }
+  try{ await sbPatch('rate_files',id,{month:ym}); f.month=ym; rateChecked.delete(id); renderRate(); showToast(`${ymLabelK(ym)} 폴더로 옮겼습니다`); }
   catch(e){ showToast('변경 실패: '+e.message); }
 }
 async function downloadRateFile(id){
@@ -2741,7 +2819,7 @@ function renderRate(){
       ?rateStaff.map(p=>`<div class="rate-card" onclick="openRateFolder('${p.id}')">
           <div class="rate-av">${avatarSVG(p.avatar,84,p.id)}</div>
           <div class="rate-name">${esc(p.name)}</div>
-          <div class="rate-sub">파일 ${staffFiles(p.id).length}개</div>
+          <div class="rate-sub">월 폴더 ${staffMonths(p).length}개 · 파일 ${staffFiles(p.id).length}개</div>
         </div>`).join('')
         +`<div class="rate-card add" onclick="openAvatarEditor()"><div class="rate-plus">＋</div><div class="rate-name" style="color:var(--text3);font-weight:500">담당자 추가</div></div>`
       :`<div class="g-empty" style="grid-column:1/-1">아직 담당자가 없습니다.<br>왼쪽 <b>담당자 추가</b>로 영업사원을 등록하세요.</div>`;
@@ -2750,7 +2828,7 @@ function renderRate(){
     document.getElementById('rate-folder-head').innerHTML=
       `<button class="tpl-btn" onclick="closeRateFolder()">← 전체 담당자</button>
        <div class="rate-folder-av">${avatarSVG(p.avatar,56,p.id)}</div>
-       <div style="flex:1"><div style="font-size:17px;font-weight:700">${esc(p.name)}</div><div class="rate-sub">파일 ${staffFiles(p.id).length}개</div></div>
+       <div style="flex:1"><div style="font-size:17px;font-weight:700">${esc(p.name)}</div><div class="rate-sub">월 폴더 ${staffMonths(p).length}개 · 파일 ${staffFiles(p.id).length}개</div></div>
        <button class="tpl-btn warn" onclick="openAvatarEditor('${p.id}')">수정</button>
        <button class="tpl-btn danger" onclick="deleteRateStaff('${p.id}')">삭제</button>`;
     document.getElementById('rate-folder-body').innerHTML=rateFilesErr
