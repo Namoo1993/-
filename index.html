@@ -2476,7 +2476,7 @@ function avatarSVG(av,size,bgSeed){
    RATE INPUT — 담당자 폴더 파일 (rate_files 표 + Storage 'rate-files' 버킷)
 ══════════════════════════════════════════ */
 const RATE_BUCKET='rate-files';
-let rateFiles=[], rateMonth='', rateShipper='', rateChecked=new Set(), rateDry=false;
+let rateFiles=[], rateMonth='', rateShipper='', rateStatus='', rateChecked=new Set(), rateDry=false;
 /* rateMonth = 지금 열어 둔 월 폴더('YYYY-MM'). ''이면 담당자의 월 폴더 목록 화면 */
 function ymNow(add){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()+(add||0)); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
 /* 빈 월 폴더도 남도록 담당자 기록(rate_staff.avatar.folders)에 월 목록을 저장 */
@@ -2598,9 +2598,17 @@ async function onRateUpload(fileList){
 }
 
 function setRateShipper(s){ rateShipper=s; renderRate(); }
+/* ICON 상태 분류: 완료 / 실패 / 미입력(아직 안 올림·확인 모드만 돌린 것) */
+function rateStatusKey(f){ return f.icon_status==='완료'?'완료':f.icon_status==='실패'?'실패':'미입력'; }
+function setRateStatus(st){
+  rateStatus=st;
+  /* 필터에서 빠진 행은 체크도 풀어서 숨은 화주가 ICON에 올라가지 않게 함 */
+  if(st) for(const f of rateFiles) if(rateChecked.has(f.id)&&rateStatusKey(f)!==st) rateChecked.delete(f.id);
+  renderRate();
+}
 
 function rateVisibleFiles(id){
-  return staffFiles(id).filter(f=>(!rateMonth||f.month===rateMonth)&&(!rateShipper||f.shipper===rateShipper));
+  return staffFiles(id).filter(f=>(!rateMonth||f.month===rateMonth)&&(!rateShipper||f.shipper===rateShipper)&&(!rateStatus||rateStatusKey(f)===rateStatus));
 }
 
 function renderMonthGrid(p){
@@ -2654,10 +2662,15 @@ function renderRateFolderBody(p){
     <div class="g-info" id="rate-upload-status" style="margin:6px 0 10px"></div>
     <div class="rf-filters">
       <div style="font-size:15px;font-weight:700">${ymLabelK(rateMonth)} <span class="rate-sub" style="font-weight:400">파일 ${all.length}개</span></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="g-seg" title="ICON 입력 상태로 거르기">${['','미입력','실패','완료'].map(st=>{
+        const n=all.filter(f=>(!rateShipper||f.shipper===rateShipper)&&(!st||rateStatusKey(f)===st)).length;
+        return `<button class="tab-btn${rateStatus===st?' active':''}" onclick="setRateStatus('${st}')">${st||'전체'} ${n}</button>`;}).join('')}</div>
       <select class="tpl-select" onchange="setRateShipper(this.value)">
         <option value="">화주 전체 (${shippers.length})</option>
         ${shippers.map(s=>`<option value="${esc(s)}"${s===rateShipper?' selected':''}>${esc(s)}</option>`).join('')}
       </select>
+      </div>
     </div>`;
 
   const checked=list.filter(f=>rateChecked.has(f.id));
@@ -2692,7 +2705,7 @@ function renderRateFolderBody(p){
         <td>${stBadge(f)}</td>
         <td style="white-space:nowrap;text-align:right"><button class="act-btn" onclick="downloadRateFile('${f.id}')">다운로드</button> <button class="act-btn danger" onclick="deleteRateFile('${f.id}')">삭제</button></td>
       </tr>`).join('')}</tbody></table></div>`
-    :`<div class="g-empty">${all.length?'선택한 화주의 파일이 없습니다.':`${ymLabelK(rateMonth)} 폴더가 비어 있습니다.<br>위에 운임 파일을 올리세요.`}</div>`;
+    :`<div class="g-empty">${all.length?(rateStatus?`ICON ${rateStatus} 상태인 파일이 없습니다.`:'선택한 화주의 파일이 없습니다.'):`${ymLabelK(rateMonth)} 폴더가 비어 있습니다.<br>위에 운임 파일을 올리세요.`}</div>`;
 
   return head+iconBar+table;
 }
