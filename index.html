@@ -2694,9 +2694,10 @@ function renderRateFolderBody(p){
 
   const table=list.length?`
     <div class="tbl-wrap"><table class="rf-tbl">
-      <thead><tr><th style="width:34px;text-align:center"><input type="checkbox" title="전체 선택" ${allOn?'checked':''} onchange="toggleRateCheckAll(this.checked)"></th><th>화주</th><th>AS번호</th><th title="바꾸면 다른 월 폴더로 옮겨집니다">적용 월(이동)</th><th>파일명</th><th>올린 날짜</th><th>ICON</th><th></th></tr></thead>
-      <tbody>${list.map(f=>`<tr class="${rateChecked.has(f.id)?'rf-on':''}">
+      <thead><tr><th style="width:34px;text-align:center"><input type="checkbox" title="전체 선택" ${allOn?'checked':''} onchange="toggleRateCheckAll(this.checked)"></th><th style="width:44px;text-align:center" title="총 ${list.length}개">No</th><th>화주</th><th>AS번호</th><th title="바꾸면 다른 월 폴더로 옮겨집니다">적용 월(이동)</th><th>파일명</th><th>올린 날짜</th><th>ICON</th><th></th></tr></thead>
+      <tbody>${list.map((f,i)=>`<tr class="${rateChecked.has(f.id)?'rf-on':''}">
         <td style="text-align:center"><input type="checkbox" ${rateChecked.has(f.id)?'checked':''} onchange="toggleRateCheck('${f.id}',this.checked)"></td>
+        <td class="rate-sub" style="text-align:center;font-variant-numeric:tabular-nums">${i+1}</td>
         <td class="rf-ship" style="cursor:pointer" onclick="toggleRateCheck('${f.id}',!rateChecked.has('${f.id}'))">${esc(f.shipper)}</td>
         <td class="rf-mono">${esc(f.as_no||'—')}</td>
         <td><input type="month" class="rf-month" value="${esc(f.month||'')}" onchange="changeRateFileMonth('${f.id}',this.value)"></td>
@@ -2704,7 +2705,8 @@ function renderRateFolderBody(p){
         <td class="rate-sub">${fmtDate(f.created_at)}</td>
         <td>${stBadge(f)}</td>
         <td style="white-space:nowrap;text-align:right"><button class="act-btn" onclick="downloadRateFile('${f.id}')">다운로드</button> <button class="act-btn danger" onclick="deleteRateFile('${f.id}')">삭제</button></td>
-      </tr>`).join('')}</tbody></table></div>`
+      </tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="9" class="rate-sub" style="text-align:right;padding:8px 12px">총 <b>${list.length}</b>개${list.length!==all.length?` (폴더 전체 ${all.length}개 중)`:''}${checked.length?` · 체크 ${checked.length}개`:''}</td></tr></tfoot></table></div>`
     :`<div class="g-empty">${all.length?(rateStatus?`ICON ${rateStatus} 상태인 파일이 없습니다.`:'선택한 화주의 파일이 없습니다.'):`${ymLabelK(rateMonth)} 폴더가 비어 있습니다.<br>위에 운임 파일을 올리세요.`}</div>`;
 
   return head+iconBar+table;
