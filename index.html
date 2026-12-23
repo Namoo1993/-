@@ -346,6 +346,10 @@ table.rf-tbl{min-width:760px;table-layout:auto;font-size:12.5px}
 .ds-pick button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:var(--r-sm);font:500 13px 'Noto Sans KR',sans-serif;color:var(--text2);cursor:pointer}
 .ds-pick button:hover{background:var(--surface2)}
 .ds-pick button.on{background:var(--text);color:#fff}
+.ds-chk{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:var(--r-sm);font:500 13px 'Noto Sans KR',sans-serif;color:var(--text2);cursor:pointer}
+.ds-chk:hover{background:var(--surface2)}
+.ds-chk input{width:15px;height:15px;margin:0;accent-color:var(--text);cursor:pointer}
+.ds-chk:has(input:checked){color:var(--text);background:var(--surface2)}
 .ds-head{padding:12px 14px 8px;border-bottom:1px solid var(--border)}
 .ds-head>div:first-child{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--text2)}
 .ds-num{font-size:25px;font-weight:700;letter-spacing:-.02em;margin-top:4px;white-space:nowrap}
@@ -358,13 +362,16 @@ table.rf-tbl{min-width:760px;table-layout:auto;font-size:12.5px}
 .ds-row>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .ds-track{position:relative;height:14px}
 .ds-fill{position:absolute;left:0;top:0;bottom:0;background:var(--dv);border-radius:0 4px 4px 0}
-.ds-tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);box-shadow:0 0 0 1px var(--surface)}
+.ds-goal{position:absolute;left:0;top:0;bottom:0;background:#e2ded4;border-radius:0 4px 4px 0}
+.ds-tick{position:absolute;top:0;bottom:0;width:2px;background:var(--surface)}
+.ds-key{display:inline-block;width:14px;height:8px;border-radius:2px;background:#e2ded4;vertical-align:middle;margin-right:5px}
 .ds-cols{display:flex;align-items:flex-end;gap:4px;height:100%;padding-top:16px}
 .ds-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--text2)}
 .ds-col .p{flex:1;width:100%;position:relative}
 .ds-col .f{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(24px,80%);background:var(--dv);border-radius:4px 4px 0 0}
 .ds-col.out .f{background:var(--dv-soft)}
-.ds-col .t{position:absolute;left:50%;transform:translateX(-50%);width:min(32px,96%);height:2px;background:var(--text)}
+.ds-col .g{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(24px,80%);background:#e2ded4;border-radius:4px 4px 0 0}
+.ds-col .t{position:absolute;left:50%;transform:translateX(-50%);width:min(24px,80%);height:2px;background:var(--surface)}
 .ds-col .v{position:absolute;left:50%;transform:translate(-50%,-2px);white-space:nowrap;color:var(--text);font-size:10.5px}
 .ds-col .m{border-top:1px solid var(--border2);width:calc(100% + 4px);text-align:center;padding-top:4px}
 .ds-tbl{width:100%;min-width:0;table-layout:auto;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
@@ -383,7 +390,7 @@ table.rf-tbl{min-width:760px;table-layout:auto;font-size:12.5px}
 .ds-un{margin:0 0 14px;font-size:13px}
 .ds-un summary{cursor:pointer;color:var(--text2)}
 .ds-un table{max-width:560px;background:var(--surface);margin-top:8px}
-@media(max-width:1180px){.ds-grid{grid-template-columns:1fr 1fr}.ds-pick{grid-column:1/-1;height:auto;max-height:150px;flex-direction:row;flex-wrap:wrap}.ds-pick button{width:auto}}
+@media(max-width:1180px){.ds-grid{grid-template-columns:1fr 1fr}.ds-pick{grid-column:1/-1;height:auto;max-height:150px;flex-direction:row;flex-wrap:wrap}.ds-pick button{width:auto}.ds-chk{display:inline-flex}}
 @media(max-width:640px){.ds-grid{grid-template-columns:minmax(0,1fr)}.tab-bar{flex-wrap:wrap}}
 </style>
 </head>
@@ -3406,9 +3413,12 @@ function dashRender(){
     ${DASH_D.map(d=>`<section class="ds-sec" id="ds-${d[0]}"></section>`).join('')}`;
   DASH_D.forEach(dashSection);
 }
+/* 서비스별은 여러 개를 체크할 수 있다(배열). 나머지는 한 개만 고른다(문자열) */
+const DASH_MULTI={svc:1};
+const dSelArr=dim=>{const s=dash.sel[dim];return Array.isArray(s)?s:(s?[s]:[])};
 function dashSection([dim,title,listKey]){
-  const [a,b]=dashRange(dash.per), [pa,pb]=dashRange(dash.per,-1), sel=dash.sel[dim], tm=dash.sel.team;
-  const base=dim==='team'?()=>true:r=>!tm||r.team===tm, f=r=>base(r)&&(!sel||r[dim]===sel);
+  const sa=dSelArr(dim), sel=sa.join('·'), tm=dash.sel.team, [a,b]=dashRange(dash.per), [pa,pb]=dashRange(dash.per,-1);
+  const base=dim==='team'?()=>true:r=>!tm||r.team===tm, f=r=>base(r)&&(!sa.length||sa.includes(r[dim]));
   const g=dashGroup(a,b,r=>r[dim],base), tot=dashSum(a,b,f), prev=dashSum(pa,pb,f);
   let items=[...DASH_RULE[listKey]]; for(const k in g) if(k!==DASH_ETC&&!items.includes(k)) items.push(k); if(g[DASH_ETC]) items.push(DASH_ETC);
   // 선택 전: 항목 비교 / 선택 후: 그 항목의 월별 추이 (기간이 짧으면 직전 6개월)
@@ -3421,8 +3431,11 @@ function dashSection([dim,title,listKey]){
     data=items.filter(i=>g[i]).map(i=>({n:i,lab:i,o:g[i]}));
     if(dim==='svc') data.sort((x,y)=>(x.n===DASH_ETC)-(y.n===DASH_ETC)||y.o.teu-x.o.teu);
   }
-  document.getElementById('ds-'+dim).innerHTML=`<h2>${title}<small>${dEsc([dim!=='team'&&(tm||'전체 팀'),sel&&sel+' 월별 추이'].filter(Boolean).join(' · '))}</small></h2><div class="ds-grid">
-    <div class="ds-card ds-pick" role="group" aria-label="${title} 선택">${['',...items].map(i=>`<button class="${sel===i?'on':''}" aria-pressed="${sel===i}" data-dim="${dim}" data-v="${dEsc(i)}" onclick="dashPick(this)">${dEsc(i||'전체')}</button>`).join('')}</div>
+  document.getElementById('ds-'+dim).innerHTML=`<h2>${title}<small>${dEsc([dim!=='team'&&(tm||'전체 팀'),sel&&(sa.length>1?(sa.length>4?sa.slice(0,4).join('·')+` 외 ${sa.length-4}개`:sel)+' 합계 월별 추이':sel+' 월별 추이')].filter(Boolean).join(' · '))}</small></h2><div class="ds-grid">
+    <div class="ds-card ds-pick" role="group" aria-label="${title} 선택">${DASH_MULTI[dim]
+      ?`<button class="${sa.length?'':'on'}" aria-pressed="${!sa.length}" data-dim="${dim}" data-v="" onclick="dashPick(this)">전체${sa.length?` <small>(${sa.length}개 선택 · 해제)</small>`:''}</button>`
+        +items.map(i=>`<label class="ds-chk"><input type="checkbox" ${sa.includes(i)?'checked':''} data-dim="${dim}" data-v="${dEsc(i)}" onchange="dashPick(this)">${dEsc(i)}</label>`).join('')
+      :['',...items].map(i=>`<button class="${sel===i?'on':''}" aria-pressed="${sel===i}" data-dim="${dim}" data-v="${dEsc(i)}" onclick="dashPick(this)">${dEsc(i||'전체')}</button>`).join('')}</div>
     ${DASH_M.map(m=>dashCard(dim,m,data,tot,prev,sel)).join('')}</div>`;
 }
 function dashCard(dim,m,data,tot,prev,sel){
@@ -3444,12 +3457,14 @@ const dashTip=(x,m)=>dEsc([x.n,`${m.t}  ${m.k==='amt'?'$'+dN(x.o.amt):m.f(m.v(x.
 const dashGoal=(m,o)=>!o.has?0:m.k==='teu'?o.tgt:m.k==='ach'?1:m.k==='amt'?o.tamt:m.k==='rpt'&&o.tgt?o.tamt/o.tgt:0;
 function dashBars(dim,m,data){
   const mx=Math.max(1e-9,...data.map(x=>Math.max(m.v(x.o)||0,dashGoal(m,x.o))));
-  return data.map(x=>{const v=m.v(x.o),t=dashGoal(m,x.o);return `<button class="ds-row" data-dim="${dim}" data-v="${dEsc(x.n)}" data-tip="${dashTip(x,m)}" onclick="dashPick(this)"><span>${dEsc(x.lab)}</span><span class="ds-track"><span class="ds-fill" style="width:${Math.max(0,(v||0)/mx*100)}%"></span>${t?`<span class="ds-tick" style="left:calc(${t/mx*100}% - 2px)"></span>`:''}</span><span>${m.s(v)}</span></button>`}).join('')
-    +(data.some(x=>dashGoal(m,x.o))?`<p class="ds-note" style="margin-top:6px">세로선 = ${m.k==='ach'?'달성률 100%':m.k==='rpt'?'목표 RPT':m.k==='amt'?'목표 매출':'목표'}</p>`:'');
+  return data.map(x=>{const v=m.v(x.o),t=dashGoal(m,x.o);return `<button class="ds-row" data-dim="${dim}" data-v="${dEsc(x.n)}" data-tip="${dashTip(x,m)}" onclick="dashPick(this)"><span>${dEsc(x.lab)}</span><span class="ds-track">${t?`<span class="ds-goal" style="width:${t/mx*100}%"></span>`:''}<span class="ds-fill" style="width:${Math.max(0,(v||0)/mx*100)}%"></span>${t&&(v||0)>t?`<span class="ds-tick" style="left:calc(${t/mx*100}% - 1px)"></span>`:''}</span><span>${m.s(v)}</span></button>`}).join('')
+    +dashGoalKey(m,data);
 }
+const dashGoalKey=(m,data)=>data.some(x=>dashGoal(m,x.o))?`<p class="ds-note" style="margin-top:6px"><span class="ds-key"></span>회색 막대 = ${m.k==='ach'?'달성률 100%':m.k==='rpt'?'목표 RPT':m.k==='amt'?'목표 매출':'목표'} (넘으면 흰 줄로 표시)</p>`:'';
 function dashCols(m,data){
   const mx=Math.max(1e-9,...data.map(x=>Math.max(m.v(x.o)||0,dashGoal(m,x.o)))), few=data.length<=6;
-  return `<div class="ds-cols">${data.map(x=>{const v=m.v(x.o),h=Math.max(0,(v||0)/mx*100),t=dashGoal(m,x.o);return `<div class="ds-col${x.out?' out':''}" tabindex="0" data-tip="${dashTip(x,m)}"><div class="p"><div class="f" style="height:${h}%"></div>${t?`<div class="t" style="bottom:${t/mx*100}%"></div>`:''}${few?`<div class="v" style="bottom:${Math.max(h,t&&t/mx*100-h<12&&t/mx*100>h?t/mx*100:0)}%">${m.s(v)}</div>`:''}</div><div class="m">${few?x.lab:+x.n.slice(5)}</div></div>`}).join('')}</div>`;
+  const key=dashGoalKey(m,data);
+  return `<div class="ds-cols"${key?' style="height:calc(100% - 26px)"':''}>${data.map(x=>{const v=m.v(x.o),h=Math.max(0,(v||0)/mx*100),t=dashGoal(m,x.o);return `<div class="ds-col${x.out?' out':''}" tabindex="0" data-tip="${dashTip(x,m)}"><div class="p">${t?`<div class="g" style="height:${t/mx*100}%"></div>`:''}<div class="f" style="height:${h}%"></div>${t&&(v||0)>t?`<div class="t" style="bottom:calc(${t/mx*100}% - 1px)"></div>`:''}${few?`<div class="v" style="bottom:${Math.max(h,t&&t/mx*100-h<12&&t/mx*100>h?t/mx*100:0)}%">${m.s(v)}</div>`:''}</div><div class="m">${few?x.lab:+x.n.slice(5)}</div></div>`}).join('')}</div>${key}`;
 }
 function dashTable(m,data,tot,sel){
   const C={teu:[['TEU',o=>dN(o.teu)],['목표',o=>o.has?dN(o.tgt):'–'],['비중',o=>dPct(tot.teu?o.teu/tot.teu:null)]],rpt:[['RPT',o=>m.f(m.v(o))],['목표',o=>o.has&&o.tgt?'$'+dN(o.tamt/o.tgt):'–'],['TEU',o=>dN(o.teu)]],
@@ -3458,9 +3473,11 @@ function dashTable(m,data,tot,sel){
   return `<table class="ds-tbl"><tr><th>${sel?'월':'항목'}</th>${C.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${data.map(x=>`<tr><td>${dEsc(sel?x.n:x.lab)}</td>${C.map(c=>`<td>${c[1](x.o)}</td>`).join('')}</tr>`).join('')}<tr class="sum"><td>${sel?'선택 기간':'합계'}</td>${C.map(c=>`<td>${c[1](tot)}</td>`).join('')}</tr></table>`;
 }
 function dashPick(b){
-  const k=b.dataset.dim, v=b.dataset.v; dash.sel[k]=dash.sel[k]===v?'':v;
+  const k=b.dataset.dim, v=b.dataset.v;
+  if(DASH_MULTI[k]){ const a=dSelArr(k); dash.sel[k]=!v?[]:a.includes(v)?a.filter(x=>x!==v):[...a,v]; }
+  else dash.sel[k]=dash.sel[k]===v?'':v;
   dashTipHide(); (k==='team'?DASH_D:DASH_D.filter(d=>d[0]===k)).forEach(dashSection);
-  const n=[...document.querySelectorAll(`#ds-${k} .ds-pick button`)].find(x=>x.dataset.v===dash.sel[k]); if(n) n.focus({preventScroll:true});
+  const fv=DASH_MULTI[k]?v:dash.sel[k], n=[...document.querySelectorAll(`#ds-${k} .ds-pick [data-v]`)].find(x=>x.dataset.v===fv); if(n) n.focus({preventScroll:true});
 }
 function dashView(id,v){ dash.view[id]=v; dashSection(DASH_D.find(d=>d[0]===id.split('-')[0])); }
 function dashKind(k){
