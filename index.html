@@ -339,6 +339,7 @@ table.rf-tbl{min-width:760px;table-layout:auto;font-size:12.5px}
 .ds-warn{background:#fff6dd;border:1px solid #e5c667;border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:13px;line-height:1.6}
 .ds-sec{margin-bottom:22px}
 .ds-sec h2{font-size:16px;font-weight:700;margin:0 0 8px;display:flex;align-items:baseline;gap:10px}
+.ds-sec h2 select{height:28px;border:1px solid var(--border2);border-radius:var(--r-sm);padding:0 8px;background:var(--surface);color:var(--text);font:500 12.5px 'Noto Sans KR',sans-serif;cursor:pointer}
 .ds-sec h2 small{font-size:12px;font-weight:400;color:var(--text2)}
 .ds-grid{display:grid;grid-template-columns:172px repeat(4,minmax(0,1fr));gap:10px}
 .ds-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);height:350px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
@@ -3107,7 +3108,7 @@ const DASH_LANE={}; // 2구간 항로의 LANE 보충용
 [['KCK','DDB KSN DBS ISS AK3 ENS TP2 TPX BLQ AK6 TIS BSN PBQ BXQ PXG IS3 TI2 EN2 AK4 NKX BNJ IS2 MSK'],['KJK','NC1 NC2 BKS DHA BHA DHS JHS HS2 SHS'],['CKJ','NCK'],['SEA','IHP IQH KHP BIH KHX KVT KTH VTX IHS KCI'],['SA2','ANX'],['KRK','KRV KRX'],['CKR','RCX']].forEach(([l,r])=>r.split(' ').forEach(x=>DASH_LANE[x]=l));
 
 const dash={laneOf:{},tRaw:[],mode:null,pw:'',months:{},meta:[],targets:[],rows:[],by:null,view:{},
-  sel:{team:'',zone:'',ctry:'',svc:''},per:{k:'month',y:0,n:0,from:'',to:''}};
+  sel:{team:'',zone:'',ctry:'',svc:''},st:{zone:'',ctry:'',svc:''},per:{k:'month',y:0,n:0,from:'',to:''}};
 const dEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const dN=(v,d=0)=>v==null||!isFinite(v)?'–':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d});
 const dUsd=v=>Math.abs(v)>=1e6?'$'+dN(v/1e6,2)+'M':Math.abs(v)>=1e4?'$'+dN(v/1e3,0)+'K':'$'+dN(v);
@@ -3165,7 +3166,7 @@ async function dashLogin(quiet){
     dashIndex(); dashRender();
   }catch(e){ dash.mode=null; try{sessionStorage.removeItem('dash_pw')}catch(_){} dashLock(quiet&&/비밀번호/.test(e.message)?'':e.message); }
 }
-function dashExit(){ if(dashIcon.run&&!confirm('ICON 업데이트가 진행 중입니다. 지금 잠그면 받아온 실적이 저장되지 않습니다. 잠글까요?')) return; dash.mode=null;dash.tRaw=[];dash.laneOf={};dash.pw='';dash.months={};dash.rows=[];dash.targets=[];dash.meta=[];dash.per={k:'month',y:0,n:0,from:'',to:''};dash.sel={team:'',zone:'',ctry:'',svc:''};try{sessionStorage.removeItem('dash_pw')}catch(e){} dashLock(); }
+function dashExit(){ if(dashIcon.run&&!confirm('ICON 업데이트가 진행 중입니다. 지금 잠그면 받아온 실적이 저장되지 않습니다. 잠글까요?')) return; dash.mode=null;dash.tRaw=[];dash.laneOf={};dash.pw='';dash.months={};dash.rows=[];dash.targets=[];dash.meta=[];dash.per={k:'month',y:0,n:0,from:'',to:''};dash.sel={team:'',zone:'',ctry:'',svc:''};dash.st={zone:'',ctry:'',svc:''};try{sessionStorage.removeItem('dash_pw')}catch(e){} dashLock(); }
 
 /* ── ICON에서 바로 업데이트 ──
    확장 프로그램(ICON CONTRACT INPUT 2.5 이상)이 새 ICON 탭을 열고 로그인해서
@@ -3417,7 +3418,7 @@ function dashRender(){
 const DASH_MULTI={svc:1};
 const dSelArr=dim=>{const s=dash.sel[dim];return Array.isArray(s)?s:(s?[s]:[])};
 function dashSection([dim,title,listKey]){
-  const sa=dSelArr(dim), sel=sa.join('·'), tm=dash.sel.team, [a,b]=dashRange(dash.per), [pa,pb]=dashRange(dash.per,-1);
+  const sa=dSelArr(dim), sel=sa.join('·'), tm=dim==='team'?'':(dash.st[dim]||''), [a,b]=dashRange(dash.per), [pa,pb]=dashRange(dash.per,-1);
   const base=dim==='team'?()=>true:r=>!tm||r.team===tm, f=r=>base(r)&&(!sa.length||sa.includes(r[dim]));
   const g=dashGroup(a,b,r=>r[dim],base), tot=dashSum(a,b,f), prev=dashSum(pa,pb,f);
   let items=[...DASH_RULE[listKey]]; for(const k in g) if(k!==DASH_ETC&&!items.includes(k)) items.push(k); if(g[DASH_ETC]) items.push(DASH_ETC);
@@ -3431,7 +3432,7 @@ function dashSection([dim,title,listKey]){
     data=items.filter(i=>g[i]).map(i=>({n:i,lab:i,o:g[i]}));
     if(dim==='svc') data.sort((x,y)=>(x.n===DASH_ETC)-(y.n===DASH_ETC)||y.o.teu-x.o.teu);
   }
-  document.getElementById('ds-'+dim).innerHTML=`<h2>${title}<small>${dEsc([dim!=='team'&&(tm||'전체 팀'),sel&&(sa.length>1?(sa.length>4?sa.slice(0,4).join('·')+` 외 ${sa.length-4}개`:sel)+' 합계 월별 추이':sel+' 월별 추이')].filter(Boolean).join(' · '))}</small></h2><div class="ds-grid">
+  document.getElementById('ds-'+dim).innerHTML=`<h2>${title}${dim==='team'?'':`<select aria-label="${title} 팀 선택" onchange="dashSecTeam('${dim}',this.value)">${['',...DASH_RULE.teams].map(t=>`<option value="${dEsc(t)}"${t===tm?' selected':''}>${dEsc(t||'전체 팀')}</option>`).join('')}</select>`}<small>${dEsc([sel&&(sa.length>1?(sa.length>4?sa.slice(0,4).join('·')+` 외 ${sa.length-4}개`:sel)+' 합계 월별 추이':sel+' 월별 추이')].filter(Boolean).join(' · '))}</small></h2><div class="ds-grid">
     <div class="ds-card ds-pick" role="group" aria-label="${title} 선택">${DASH_MULTI[dim]
       ?`<button class="${sa.length?'':'on'}" aria-pressed="${!sa.length}" data-dim="${dim}" data-v="" onclick="dashPick(this)">전체${sa.length?` <small>(${sa.length}개 선택 · 해제)</small>`:''}</button>`
         +items.map(i=>`<label class="ds-chk"><input type="checkbox" ${sa.includes(i)?'checked':''} data-dim="${dim}" data-v="${dEsc(i)}" onchange="dashPick(this)">${dEsc(i)}</label>`).join('')
@@ -3476,9 +3477,12 @@ function dashPick(b){
   const k=b.dataset.dim, v=b.dataset.v;
   if(DASH_MULTI[k]){ const a=dSelArr(k); dash.sel[k]=!v?[]:a.includes(v)?a.filter(x=>x!==v):[...a,v]; }
   else dash.sel[k]=dash.sel[k]===v?'':v;
+  if(k==='team') for(const d in dash.st) dash.st[d]=dash.sel.team;
   dashTipHide(); (k==='team'?DASH_D:DASH_D.filter(d=>d[0]===k)).forEach(dashSection);
   const fv=DASH_MULTI[k]?v:dash.sel[k], n=[...document.querySelectorAll(`#ds-${k} .ds-pick [data-v]`)].find(x=>x.dataset.v===fv); if(n) n.focus({preventScroll:true});
 }
+/* 섹션별 팀 선택: 팀별에서 팀을 누르면 세 섹션이 그 팀으로 맞춰지고, 그 뒤엔 섹션마다 따로 바꿀 수 있다 */
+function dashSecTeam(dim,v){ dash.st[dim]=v; dashTipHide(); dashSection(DASH_D.find(d=>d[0]===dim)); }
 function dashView(id,v){ dash.view[id]=v; dashSection(DASH_D.find(d=>d[0]===id.split('-')[0])); }
 function dashKind(k){
   const p=dash.per, [a,b]=dashRange(p); // 단위를 바꿔도 보고 있던 시점 유지
