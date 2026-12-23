@@ -317,6 +317,70 @@ table.rf-tbl{min-width:760px;table-layout:auto;font-size:12.5px}
 .mf-del{position:absolute;top:6px;right:6px;border:none;background:transparent;color:var(--text3);font-size:14px;cursor:pointer;padding:2px 6px;border-radius:4px;display:none}
 .mf-card:hover .mf-del{display:block}.mf-del:hover{background:#fde8e8;color:#c0392b}
 .mf-stat{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:6px}
+
+/* ── 영업 DASHBOARD ── */
+#pane-dash{--dv:#2a78d6;--dv-soft:#a9c9ef;--dv-track:#f0ede6}
+.ds-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.ds-seg{display:inline-flex;border:1px solid var(--border2);border-radius:var(--r-sm);overflow:hidden}
+.ds-seg button{height:32px;padding:0 13px;border:0;background:var(--surface);color:var(--text2);font:500 13px 'Noto Sans KR',sans-serif;cursor:pointer}
+.ds-seg button+button{border-left:1px solid var(--border)}
+.ds-seg button.on{background:var(--text);color:#fff}
+.ds-seg.sm button{height:24px;padding:0 9px;font-size:11px}
+.ds-bar select,.ds-bar input[type=date]{height:34px;border:1px solid var(--border2);border-radius:var(--r-sm);padding:0 9px;background:var(--surface);color:var(--text);font:500 13px 'Noto Sans KR',sans-serif}
+.ds-btn{height:34px;padding:0 13px;border:1px solid var(--border2);border-radius:var(--r-sm);background:var(--surface);color:var(--text);font:500 13px 'Noto Sans KR',sans-serif;cursor:pointer}
+.ds-btn:hover{background:var(--surface2)}
+.ds-btn.pri{background:var(--text);border-color:var(--text);color:#fff}
+#pane-dash button:focus-visible,#pane-dash input:focus-visible,#pane-dash select:focus-visible{outline:2px solid var(--dv);outline-offset:1px}
+.ds-note{font-size:12px;color:var(--text2);line-height:1.6}
+.ds-warn{background:#fff6dd;border:1px solid #e5c667;border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:13px;line-height:1.6}
+.ds-sec{margin-bottom:22px}
+.ds-sec h2{font-size:16px;font-weight:700;margin:0 0 8px;display:flex;align-items:baseline;gap:10px}
+.ds-sec h2 small{font-size:12px;font-weight:400;color:var(--text2)}
+.ds-grid{display:grid;grid-template-columns:172px repeat(4,minmax(0,1fr));gap:10px}
+.ds-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);height:350px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.ds-pick{padding:6px;overflow-y:auto}
+.ds-pick button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:var(--r-sm);font:500 13px 'Noto Sans KR',sans-serif;color:var(--text2);cursor:pointer}
+.ds-pick button:hover{background:var(--surface2)}
+.ds-pick button.on{background:var(--text);color:#fff}
+.ds-head{padding:12px 14px 8px;border-bottom:1px solid var(--border)}
+.ds-head>div:first-child{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--text2)}
+.ds-num{font-size:25px;font-weight:700;letter-spacing:-.02em;margin-top:4px;white-space:nowrap}
+.ds-num span{font-size:12px;font-weight:500;color:var(--text2);margin-left:4px;letter-spacing:0}
+.ds-sub{font-size:12px;color:var(--text2);min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-body{flex:1;overflow:auto;padding:10px 14px;min-height:0}
+.ds-row{display:grid;grid-template-columns:92px 1fr 56px;align-items:center;gap:8px;width:100%;min-height:28px;border:0;background:transparent;font:400 12px 'Noto Sans KR',sans-serif;color:var(--text);text-align:left;cursor:pointer;border-radius:4px}
+.ds-row:hover{background:var(--surface2)}
+.ds-row>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-row>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ds-track{position:relative;height:14px}
+.ds-fill{position:absolute;left:0;top:0;bottom:0;background:var(--dv);border-radius:0 4px 4px 0}
+.ds-tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);box-shadow:0 0 0 1px var(--surface)}
+.ds-cols{display:flex;align-items:flex-end;gap:4px;height:100%;padding-top:16px}
+.ds-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--text2)}
+.ds-col .p{flex:1;width:100%;position:relative}
+.ds-col .f{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(24px,80%);background:var(--dv);border-radius:4px 4px 0 0}
+.ds-col.out .f{background:var(--dv-soft)}
+.ds-col .t{position:absolute;left:50%;transform:translateX(-50%);width:min(32px,96%);height:2px;background:var(--text)}
+.ds-col .v{position:absolute;left:50%;transform:translate(-50%,-2px);white-space:nowrap;color:var(--text);font-size:10.5px}
+.ds-col .m{border-top:1px solid var(--border2);width:calc(100% + 4px);text-align:center;padding-top:4px}
+.ds-tbl{width:100%;min-width:0;table-layout:auto;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.ds-tbl th,.ds-tbl td{width:auto!important;min-width:0;border-left:0;border-right:0;letter-spacing:0;text-transform:none;background:var(--surface)}
+.ds-tbl th{position:sticky;top:-10px;background:var(--surface);text-align:right;font-weight:600;color:var(--text2);padding:6px 4px;border-bottom:1px solid var(--border2);white-space:nowrap}
+.ds-tbl td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--border);white-space:nowrap}
+.ds-tbl th:first-child,.ds-tbl td:first-child{text-align:left}
+.ds-tbl tr.sum td{font-weight:700;border-top:1px solid var(--border2)}
+.ds-empty{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--text2);font-size:13px;line-height:1.7}
+.ds-lock{max-width:430px;margin:48px auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:30px;box-shadow:var(--shadow)}
+.ds-lock h2{font-size:19px;margin-bottom:6px}
+.ds-lock input{width:100%;height:42px;border:1px solid var(--border2);border-radius:var(--r-sm);padding:0 12px;font-size:15px;margin:16px 0 8px}
+.ds-lock .ds-btn{width:100%;height:42px;margin-bottom:8px}
+.ds-lock hr{border:0;border-top:1px solid var(--border);margin:12px 0 16px}
+.ds-tip{position:fixed;z-index:500;pointer-events:none;background:var(--text);color:#fff;border-radius:6px;padding:8px 11px;font-size:12px;line-height:1.6;display:none;white-space:pre-line;max-width:260px}
+.ds-un{margin:0 0 14px;font-size:13px}
+.ds-un summary{cursor:pointer;color:var(--text2)}
+.ds-un table{max-width:560px;background:var(--surface);margin-top:8px}
+@media(max-width:1180px){.ds-grid{grid-template-columns:1fr 1fr}.ds-pick{grid-column:1/-1;height:auto;max-height:150px;flex-direction:row;flex-wrap:wrap}.ds-pick button{width:auto}}
+@media(max-width:640px){.ds-grid{grid-template-columns:minmax(0,1fr)}.tab-bar{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -435,6 +499,7 @@ CREATE POLICY "public_all" ON estimates FOR ALL USING (true) WITH CHECK (true);<
 </div>
 
 <div id="toast"></div>
+<div id="ds-tip" class="ds-tip" role="status"></div>
 
 <header>
   <div class="logo-mark"><span>FC</span></div>
@@ -449,6 +514,7 @@ CREATE POLICY "public_all" ON estimates FOR ALL USING (true) WITH CHECK (true);<
 <main>
   <!-- 탭 -->
   <div class="tab-bar">
+    <button class="tab-btn" id="tab-dash" onclick="switchTab('dash')">📈 DASHBOARD</button>
     <button class="tab-btn active" id="tab-calc" onclick="switchTab('calc')">📋 현재 견적</button>
     <button class="tab-btn" id="tab-side" onclick="switchTab('side')">⚖️ 나란히 비교</button>
     <button class="tab-btn" id="tab-history" onclick="switchTab('history')">📁 저장된 견적</button>
@@ -842,6 +908,7 @@ CREATE POLICY "public_all" ON estimates FOR ALL USING (true) WITH CHECK (true);<
     <!-- 차이 요약 -->
     <div id="cmp-diff" style="margin-top:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;box-shadow:var(--shadow);font-size:13px;display:none"></div>
   </div>
+  <div id="pane-dash" style="display:none"></div>
 </main>
 
 <script>
@@ -980,7 +1047,10 @@ function switchTab(tab){
   document.getElementById('tab-history').className = 'tab-btn'+(tab==='history' ?' active':'');
   document.getElementById('tab-compare').className = 'tab-btn'+(tab==='compare' ?' active':'');
   // 나란히 비교 탭이면 full width
-  document.body.classList.toggle('side-mode', tab==='side'||tab==='compare'||tab==='guide'||tab==='rate');
+  document.body.classList.toggle('side-mode', tab==='side'||tab==='compare'||tab==='guide'||tab==='rate'||tab==='dash');
+  document.getElementById('pane-dash').style.display = tab==='dash'?'block':'none';
+  document.getElementById('tab-dash').className = 'tab-btn'+(tab==='dash'?' active':'');
+  if(tab==='dash') openDash();
   if(tab==='rate')    openRate().catch(()=>{});
   if(tab==='guide')   openGuide();
   if(tab==='history') loadEstimates();
@@ -2948,6 +3018,438 @@ async function init(){
 }
 
 init();
+</script>
+<script>
+/* ══════════════════════════════════════════
+   영업 DASHBOARD
+   분류 규칙은 아래 DASH_RULE 과 dashClassify 두 곳에만 있습니다.
+══════════════════════════════════════════ */
+const DASH_RULE={
+  teams:['수출영업팀','수입영업팀','해외영업팀','러시아영업팀','FEEDER','물류영업팀'],
+  zones:['NCN','ECN','SCN','SEA','JP','RU'],
+  ctrys:['CN','동남아','일본','러시아'],
+  zoneCtry:{NCN:'CN',ECN:'CN',SCN:'동남아',SEA:'동남아',JP:'일본',RU:'러시아'},
+  ncn:['TPX','TP2','BXQ','BLQ','PBQ','PXG','AK3','AK4','DDB'],   // DDB = 대련          // AK6 → ECN 으로 확정
+  ecn:['ISS','IS2','IS3','BNJ','NKX','TIS','TI2','ENS','EN2','MSK','BSN','KSN','DBS','AK6'],
+  scn:['IQH','KHX','KHP','IHS','IHP','KTH','VTX'],
+  svcs:['KSN','DBS','ISS','AK3','ENS','TP2','TPX','BLQ','AK6','TIS','BSN','PBQ','BXQ','PXG','IS3','TI2','EN2','AK4','NKX','BNJ','IS2','MSK','NC1','NC2','BKS','DHA/BHA/DHS','JHS/HS2/SHS','NCK','IHP','IQH','KHP','BIH','KHX','KVT','KTH','VTX','IHS','ANX','KCI','KRV','KRX','RCX','DDB','SP1','SP2','SP3'],
+  sp:['SP1','SP2','SP3'],
+  // 항로로 구간을 못 정할 때(SP 항로, 한국 안 구간) 쓰는 중국 항구 구분
+  cnPort:{NCN:['CNDLC','CNTXG','CNTSN','CNTAO','CNYNT','CNLYG','CNWEI','CNMNR','CNRZH','CNYIK'],ECN:['CNSHA','CNNGB','CNNKG','CNZJG','CNTAG','CNNTG'],SCN:['CNSHK','CNXMN','CNYTN','CNNSA','CNCAN']},
+  alias:{TIS2:'TI2'}
+};
+const DASH_ETC='미분류';
+const DASH_SVC={}; DASH_RULE.svcs.forEach(s=>s.split('/').forEach(x=>DASH_SVC[x]=s));
+
+/* 구간: 출발국가 기준 (출발이 KR이면 도착국가). 여러 나라가 '/'로 적힌 경우 적힌 순서대로 */
+function dashZone(lane,route,pol,pod){
+  const cc=x=>String(x||'').split('/').map(c=>c.trim().slice(0,2)).filter(Boolean);
+  const a=cc(pol), b=cc(pod), list=a.every(c=>c==='KR')?b:a.concat(b);
+  const rt=DASH_RULE.alias[route]||route;
+  for(const c of list){
+    if(c==='CN'){
+      if((lane==='KCK'&&DASH_RULE.ncn.includes(rt))||rt==='NCK') return 'NCN';
+      if(lane==='KCK'&&DASH_RULE.ecn.includes(rt)) return 'ECN';
+      if(lane==='SEA'&&DASH_RULE.scn.includes(rt)) return 'SCN';
+    }else if(c==='JP'&&(lane==='KJK'||lane==='CKJ')) return 'JP';
+    else if((c==='VN'||c==='TH'||c==='HK')&&lane==='SEA') return 'SEA';
+  }
+  return DASH_ETC;
+}
+/* 항로 대신 나라·항구로 구간을 정함 (SP 항로, 한국 안 구간) */
+function dashPortZone(pol,pod){
+  const ps=[...String(pol||'').split('/'),...String(pod||'').split('/')].map(p=>p.trim()).filter(Boolean);
+  const list=ps.filter(p=>p.slice(0,2)!=='KR');
+  for(const p of list){
+    const c=p.slice(0,2);
+    if(c==='CN'){ for(const z in DASH_RULE.cnPort) if(DASH_RULE.cnPort[z].includes(p)) return z; }
+    else if(c==='JP') return 'JP';
+    else if(c==='VN'||c==='TH'||c==='HK') return 'SEA';
+  }
+  return DASH_ETC;
+}
+/* raw 1행(=B/L의 한 구간) → 팀/구간/국가/서비스. 집계 제외면 null
+   팀은 B/L 전체 POL/POD, 구간은 그 구간의 출발/도착(lpol/lpod)으로 판단 */
+function dashClassify(r){
+  const c=v=>String(v||'').slice(0,2), L=c(r.pol), D=c(r.pod);
+  if(L==='KR'&&D==='KR') return null;
+  const ru=L==='RU'||D==='RU';
+  const rt0=DASH_RULE.alias[r.route]||r.route, sp=DASH_RULE.sp.includes(rt0);
+  let team;
+  if(/^FEE/.test(r.type)) team='FEEDER';                  // FEE는 무조건 FEEDER
+  else if(ru) team='러시아영업팀';                     // 러시아·몽골이 아니면 SP 항로도 아래 POL/POD 규칙
+  else if(c(r.por)==='MN'||c(r.pvy)==='MN') team='물류영업팀';
+  else team=L==='KR'?'수출영업팀':D==='KR'?'수입영업팀':'해외영업팀';
+  const lp=r.lpol||r.pol, ld=r.lpod||r.pod, home=lp.slice(0,2)==='KR'&&ld.slice(0,2)==='KR';
+  let zone;
+  if(ru) zone='RU';
+  else if(sp) zone=dashPortZone(r.pol,r.pod);
+  else if(home){ // 한국→한국 구간은 T/S 이동이므로 B/L의 최종(해외) 나라로
+    zone=dashZone(r.lane||DASH_LANE[r.route]||'',r.route,r.pol,r.pod); if(zone===DASH_ETC) zone=dashPortZone(r.pol,r.pod);
+  }else zone=dashZone(r.lane||DASH_LANE[r.route]||'',r.route,lp,ld);
+  const rt=DASH_RULE.alias[r.route]||r.route;
+  return {team,zone,ctry:DASH_RULE.zoneCtry[zone]||DASH_ETC,svc:DASH_SVC[rt]||DASH_ETC};
+}
+const DASH_LANE={}; // 2구간 항로의 LANE 보충용
+[['KCK','DDB KSN DBS ISS AK3 ENS TP2 TPX BLQ AK6 TIS BSN PBQ BXQ PXG IS3 TI2 EN2 AK4 NKX BNJ IS2 MSK'],['KJK','NC1 NC2 BKS DHA BHA DHS JHS HS2 SHS'],['CKJ','NCK'],['SEA','IHP IQH KHP BIH KHX KVT KTH VTX IHS KCI'],['SA2','ANX'],['KRK','KRV KRX'],['CKR','RCX']].forEach(([l,r])=>r.split(' ').forEach(x=>DASH_LANE[x]=l));
+
+const dash={laneOf:{},tRaw:[],mode:null,pw:'',months:{},meta:[],targets:[],rows:[],by:null,view:{},
+  sel:{team:'',zone:'',ctry:'',svc:''},per:{k:'month',y:0,n:0,from:'',to:''}};
+const dEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const dN=(v,d=0)=>v==null||!isFinite(v)?'–':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const dUsd=v=>Math.abs(v)>=1e6?'$'+dN(v/1e6,2)+'M':Math.abs(v)>=1e4?'$'+dN(v/1e3,0)+'K':'$'+dN(v);
+const dPct=v=>v==null||!isFinite(v)?'–':dN(v*100,1)+'%';
+
+/* ── 서버 (비밀번호는 DB 함수가 검사) ── */
+async function dashRpc(fn,body){
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:sbHeaders(),body:JSON.stringify({p_pw:dash.pw,...body})});
+  const t=await r.text();
+  if(!r.ok){
+    if(/BAD_PASSWORD/.test(t)) throw new Error('비밀번호가 맞지 않습니다');
+    if(/PGRST202|Could not find the function/.test(t)) throw new Error('Supabase에 Dashboard SQL이 아직 실행되지 않았습니다');
+    throw new Error(t.slice(0,200));
+  }
+  return t?JSON.parse(t):null;
+}
+async function dashPack(o){
+  const b=await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  const u=new Uint8Array(b); let s='';
+  for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
+  return btoa(s);
+}
+async function dashUnpack(s){
+  const u=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+
+/* ── 열기 ── */
+function openDash(){
+  if(dash.mode) return dashRender();
+  let pw=''; try{pw=sessionStorage.getItem('dash_pw')||''}catch(e){}
+  if(pw){ dash.pw=pw; dashLogin(true); } else dashLock();
+}
+function dashLock(msg){
+  document.getElementById('pane-dash').innerHTML=`<form class="ds-lock" onsubmit="event.preventDefault();dash.pw=this.pw.value;dashLogin()">
+    <h2>영업 DASHBOARD</h2><p class="ds-note">팀 비밀번호를 입력하면 열립니다.</p>
+    <input name="pw" type="password" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호">
+    <p class="setup-err" style="display:${msg?'block':'none'};margin:0 0 8px" role="alert">${dEsc(msg||'')}</p>
+    <button class="ds-btn pri">열기</button><hr>
+    <button type="button" class="ds-btn" onclick="document.getElementById('ds-local').click()">파일로 바로 보기 (저장 안 함)</button>
+    <input id="ds-local" type="file" accept=".xlsx,.xls,.json" multiple style="display:none" onchange="dashFiles(this.files,true);this.value=''">
+    <button type="button" class="ds-btn" onclick="dashDemo()">예시 데이터로 보기</button></form>`;
+}
+async function dashLogin(quiet){
+  try{
+    dash.meta=await dashRpc('dash_list',{})||[];
+    try{sessionStorage.setItem('dash_pw',dash.pw)}catch(e){}
+    dash.mode='server'; dash.months={}; dash.targets=[]; dash.tRaw=[];
+    const got=await Promise.all(dash.meta.map(m=>dashRpc('dash_get',{p_key:m.key})));
+    for(let i=0;i<got.length;i++){
+      const d=await dashUnpack(got[i]);
+      if(dash.meta[i].key==='TARGET'){dash.tRaw=d;dash.targets=d.map(dashTgtObj);} else dash.months[dash.meta[i].key]=d;
+    }
+    dashIndex(); dashRender();
+  }catch(e){ dash.mode=null; try{sessionStorage.removeItem('dash_pw')}catch(_){} dashLock(quiet&&/비밀번호/.test(e.message)?'':e.message); }
+}
+function dashExit(){ dash.mode=null;dash.tRaw=[];dash.laneOf={};dash.pw='';dash.months={};dash.rows=[];dash.targets=[];dash.meta=[];dash.per={k:'month',y:0,n:0,from:'',to:''};dash.sel={team:'',zone:'',ctry:'',svc:''};try{sessionStorage.removeItem('dash_pw')}catch(e){} dashLock(); }
+
+/* ── 3562 raw 읽기 ──
+   원카운트: 2구간 B/L(T/S 등)은 구간마다 TEU를 나눠 각 항로에 0.5씩, 매출은 구간별 S.TTL1/S.TTL2 */
+function dashLeg(o,leg,dFix){ // o: {d,lane,route,route2,por,pol,pod,pvy,type,teu,amt,amt1,amt2,bl}
+  const two=!!o.route2, base=[o.por,o.pol,o.pod,o.pvy,o.type];
+  if(!two) return leg===1?[[o.d,o.lane,o.route,...base,o.teu,o.amt,o.bl,'','']]:[];
+  if(leg===1) return [[o.d,o.lane,o.route,...base,o.teu/2,o.amt1,o.bl,o.pol,'KR']];
+  return [[dFix||o.d,DASH_LANE[o.route2]||dash.laneOf[o.route2]||'',o.route2,...base,o.teu/2,o.amt-o.amt1,o.bl,'KR',o.pod]];
+}
+const DASH_COL={ // 이름, 헤더 패턴, 알려진 열 위치(0부터), 없어도 되는지
+  date:['Last POL Date',/^(last\s*pol\s*date|l\.?p\.?d\.?)$/i,11], pol:['POL',/^pol$/i,13], pod:['POD',/^pod$/i,14],
+  type:['Type(FEE)',/^type$/i,16], teu:['TEU',/^teu$/i,20], amt:['S.TTL',/^s\.?\s*ttl$/i,29],
+  lane:['LANE',/^lane$/i,-1], route:['ROUTE',/^route\s*1?$/i,-1], por:['POR',/^por$/i,-1], pvy:['PVY',/^pvy$/i,-1], bl:['B/L No',/^b\/?l\s*(no\.?)?$/i,-1],
+  route2:['ROUTE2',/^route\s*2$/i,-1,1], amt1:['S.TTL1',/^s\.?\s*ttl\s*1$/i,-1,1]
+};
+function dashDate(v){
+  if(v instanceof Date) return new Date(v.getTime()+12*36e5).toISOString().slice(0,10); // 자정 근처 오차 방지
+  if(typeof v==='number'&&v>20000&&v<80000) return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);
+  const m=String(v||'').match(/^\s*(20\d\d)\D?(\d\d)\D?(\d\d)/); return m?`${m[1]}-${m[2]}-${m[3]}`:'';
+}
+const dNorm=v=>String(v==null?'':v).replace(/\s+/g,' ').trim();
+function dashParse(A){
+  const h=A.slice(0,15).findIndex(r=>r&&r.some(c=>/^pol$/i.test(dNorm(c)))&&r.some(c=>/^pod$/i.test(dNorm(c))));
+  if(h<0) throw new Error('POL/POD 제목 행을 찾지 못했습니다. 3562 원본인지 확인해 주세요');
+  const H=Array.from(A[h],dNorm), ix={}, miss=[];
+  for(const k in DASH_COL){
+    const [n,re,pos,opt]=DASH_COL[k];
+    ix[k]=pos>=0&&re.test(H[pos]||'')?pos:H.findIndex(x=>re.test(x));
+    if(ix[k]<0&&!opt) miss.push(n);
+  }
+  if(miss.length) throw new Error('다음 열을 찾지 못해 중단했습니다: '+miss.join(', ')+'\n\n파일의 제목 행: '+H.filter(Boolean).join(' | '));
+  const S=(r,k)=>ix[k]<0?'':dNorm(r[ix[k]]).toUpperCase(), N=(r,k)=>ix[k]<0?0:Number(String(r[ix[k]]==null?0:r[ix[k]]).replace(/,/g,''))||0;
+  const out=[]; let skip=0;
+  for(const r of A.slice(h+1)){
+    if(!r||!r.some(x=>x!=null&&x!=='')) continue;
+    const d=dashDate(r[ix.date]);
+    if(!d||!S(r,'pol')||!S(r,'pod')){skip++;continue;}
+    const o={d,lane:S(r,'lane'),route:S(r,'route'),route2:S(r,'route2'),por:S(r,'por'),pol:S(r,'pol'),pod:S(r,'pod'),pvy:S(r,'pvy'),type:S(r,'type'),teu:N(r,'teu'),amt:N(r,'amt'),amt1:N(r,'amt1'),bl:S(r,'bl')};
+    if(o.route2&&ix.amt1<0) o.amt1=o.amt/2;
+    out.push(...dashLeg(o,1),...dashLeg(o,2)); // 엑셀 한 파일은 2구간도 같은 날짜로 넣음
+  }
+  return {rows:out,skip};
+}
+/* ICON에서 Claude가 모은 파일: 월마다 1st VVD(1구간)와 2nd VVD(2구간)를 따로 조회한 결과 */
+function dashParseIcon(j){
+  const F=j.F, I=k=>F.indexOf(k), by={};
+  dash.laneOf={};
+  for(const k in j.data) if(k.endsWith('_1')) for(const r of j.data[k]) if(r[I('outrut')]) dash.laneOf[r[I('outrut')]]=r[I('outlin')];
+  for(const k in j.data){
+    const ym=k.slice(0,4)+'-'+k.slice(4,6), leg=+k.slice(-1), a=ym+'-01', z=dashEnd(ym);
+    for(const r of j.data[k]){
+      const v=x=>String(r[I(x)]==null?'':r[I(x)]).trim().toUpperCase(), n=x=>Number(r[I(x)])||0;
+      let d=dashDate(v('outlpd')); if(!d||d<a||d>z) d=leg===1?(d||a):a; // 2구간은 조회한 달로
+      const o={d,lane:v('outlin'),route:v('outrut'),route2:v('outrut2'),por:v('outpor'),pol:v('outpol'),pod:v('outpod'),pvy:v('outpvy'),type:v('outtyp'),teu:n('outteu'),amt:n('outstl'),amt1:n('outstl1'),bl:v('outbno')};
+      for(const x of dashLeg(o,leg)) (by[ym]=by[ym]||[]).push(x);
+    }
+  }
+  return by;
+}
+/* 사업계획 엑셀 → 월별 목표. 행 값은 항차당 → ×항차수, TEU·매출은 ×원카운트/매출 계수, BSA는 ×항차수만 */
+function dashParsePlan(A){
+  const h=A.findIndex(r=>r&&r.some(c=>dNorm(c)==='SALES TEAM'));
+  if(h<0) return null;
+  const H=A[h].map(dNorm), top=A[h-1]||[], col=t=>H.findIndex(x=>x===t);
+  const cTeam=col('SALES TEAM'), cLane=col('LANE'), cRoute=col('ROUTE'), cPol=col('POL'), cPod=col('POD'), cK=H.findIndex(x=>/원카운트/.test(x)), cR=H.findIndex(x=>/매출\s*계수/.test(x));
+  const blocks=[]; top.forEach((v,i)=>{const m=dNorm(v).match(/(20\d\d)년\s*(\d+)월/); if(m&&dNorm(H[i])==='BSA') blocks.push({ym:`${m[1]}-${m[2].padStart(2,'0')}`,c:i,m:+m[2]});});
+  const voy={}; H.forEach((x,i)=>{const m=x.match(/^(\d+)월\s*항차수$/); if(m) voy[+m[1]]=i;});
+  const miss=[cTeam,cLane,cRoute,cPol,cPod,cK,cR].some(x=>x<0)||!blocks.length||blocks.some(b=>voy[b.m]==null);
+  if(miss) throw new Error('사업계획 파일 구조를 알아보지 못했습니다 (SALES TEAM/항차수/원카운트 계수/매출 계수 열 확인)');
+  const TM={'수출영업':'수출영업팀','수입영업':'수입영업팀','해외영업':'해외영업팀','러시아영업':'러시아영업팀','피더영업':'FEEDER','멀티모달':'물류영업팀'};
+  const out=[], n=v=>Number(v)||0;
+  for(const r of A.slice(h+1)){
+    const team=TM[dNorm(r&&r[cTeam])]; if(!team) continue;
+    const lane=dNorm(r[cLane]).toUpperCase(), route=dNorm(r[cRoute]).toUpperCase(), pol=dNorm(r[cPol]).toUpperCase(), pod=dNorm(r[cPod]).toUpperCase();
+    const zone=team==='러시아영업팀'?'RU':dashZone(lane,route,pol,pod);
+    for(const b of blocks){
+      const v=n(r[voy[b.m]]), teu=n(r[b.c+1])*v*n(r[cK]), bsa=n(r[b.c])*v, amt=n(r[b.c+3])*v*n(r[cR]);
+      if(teu||bsa) out.push([b.ym,team,zone,route,+teu.toFixed(3),bsa,+amt.toFixed(2),`${lane} ${route} ${pol}→${pod}`]);
+    }
+  }
+  return out;
+}
+const dashTgtObjX=0;
+const dashTgtObj=t=>({ym:t[0],team:t[1],zone:t[2],ctry:DASH_RULE.zoneCtry[t[2]]||DASH_ETC,svc:DASH_SVC[t[3]]||DASH_ETC,teu:t[4],bsa:t[5],amt:t[6],src:t[7]});
+async function dashFiles(files,local){
+  files=[...files]; // 입력칸이 비워지기 전에 복사
+  try{
+    showToast('파일 읽는 중...'); await loadXlsxLib();
+    const seen=new Set(), by={}; let skip=0, dup=0, tg=null;
+    for(const f of files){
+      if(/\.json$/i.test(f.name)){
+        const j=JSON.parse(await f.text()); if(j.kind!=='icon3562') throw new Error(f.name+': ICON 수집 파일이 아닙니다');
+        const b=dashParseIcon(j); for(const k in b) by[k]=b[k]; continue;
+      }
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+      const A=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null,raw:true});
+      const plan=dashParsePlan(A); if(plan){ tg=plan; continue; }
+      const p=dashParse(A);
+      skip+=p.skip; const mine=new Set();
+      for(const r of p.rows){ // 여러 파일을 함께 올리면 앞 파일에 이미 있는 B/L은 제외 (같은 B/L의 두 구간은 유지)
+        const key=r[10]+'|'+r[2]; if(r[10]&&seen.has(key)){dup++;continue;}
+        mine.add(key); (by[r[0].slice(0,7)]=by[r[0].slice(0,7)]||[]).push(r);
+      }
+      mine.forEach(x=>seen.add(x));
+    }
+    const ks=Object.keys(by).sort();
+    if(!ks.length&&!tg) throw new Error('읽을 수 있는 행이 없습니다');
+    let tAll=null, ty=[];
+    if(tg){ ty=[...new Set(tg.map(t=>t[0].slice(0,4)))]; tAll=(dash.tRaw||[]).filter(t=>!ty.includes(t[0].slice(0,4))).concat(tg); }
+    const info=ks.map(k=>`${k}: ${dN(by[k].reduce((a,r)=>a+r[8],0))} TEU${dash.months[k]&&!local?' (기존 데이터를 교체)':''}`).join('\n')
+      +(tg?`\n목표: ${ty.join(', ')}년 ${dN(tg.reduce((a,t)=>a+t[4],0))} TEU${dash.tRaw&&dash.tRaw.some(t=>ty.includes(t[0].slice(0,4)))&&!local?' (기존 목표를 교체)':''}`:'')
+      +(skip?`\n날짜나 POL/POD가 없어 제외: ${skip}행`:'')+(dup?`\n중복 B/L 제외: ${dup}행`:'');
+    if(local){ dash.mode='local'; Object.assign(dash.months,by); if(tAll) dash.tRaw=tAll; dash.per.y=0; }
+    else{
+      if(!confirm('아래 내용을 저장합니다.\n\n'+info)) return;
+      for(const k of ks){ await dashRpc('dash_put',{p_key:k,p_payload:await dashPack(by[k]),p_n:by[k].length,p_by:MY_NAME}); dash.months[k]=by[k]; }
+      if(tAll){ await dashRpc('dash_put',{p_key:'TARGET',p_payload:await dashPack(tAll),p_n:tAll.length,p_by:MY_NAME}); dash.tRaw=tAll; }
+      dash.meta=await dashRpc('dash_list',{});
+      if(!dash.rows.length) dash.per.y=0;
+    }
+    dash.targets=(dash.tRaw||[]).map(dashTgtObj);
+    dashIndex(); dashRender(); showToast(`${ks.length?ks.length+'개월 실적':''}${ks.length&&tg?', ':''}${tg?'목표':''}를 불러왔습니다`);
+  }catch(e){ alert('불러오기 실패\n\n'+e.message); }
+}
+
+/* ── 집계 ── */
+function dashIndex(){
+  dash.rows=[]; dash.un={};
+  for(const k in dash.months) for(const a of dash.months[k]){
+    const r={d:a[0],lane:a[1],route:a[2],por:a[3],pol:a[4],pod:a[5],pvy:a[6],type:a[7],teu:a[8],amt:a[9],lpol:a[11],lpod:a[12]};
+    const c=dashClassify(r); if(!c) continue;
+    if(c.zone===DASH_ETC||c.svc===DASH_ETC){
+      const u=[r.lane||'(빈칸)',r.route||'(빈칸)',(r.lpol||r.pol).slice(0,2)+' → '+(r.lpod||r.pod).slice(0,2),c.zone===DASH_ETC?'구간':'',c.svc===DASH_ETC?'서비스':''].join('|');
+      (dash.un[k]=dash.un[k]||{})[u]=(dash.un[k][u]||0)+r.teu;
+    }
+    dash.rows.push({d:r.d,teu:r.teu,amt:r.amt,...c});
+  }
+  if(!dash.per.y){
+    const last=Object.keys(dash.months).sort().pop()||(dash.targets.map(t=>t.ym).sort()[0])||new Date().toISOString().slice(0,7);
+    dash.per={k:'month',y:+last.slice(0,4),n:+last.slice(5),from:last+'-01',to:dashEnd(last)};
+  }
+}
+const dYm=(y,m)=>{const t=y*12+m-1;return `${Math.floor(t/12)}-${String(t%12+1).padStart(2,'0')}`};
+const dashEnd=ym=>`${ym}-${String(new Date(+ym.slice(0,4),+ym.slice(5),0).getDate()).padStart(2,'0')}`;
+function dashRange(p,shift=0){ // shift=-1 → 직전 같은 길이의 기간
+  if(p.k==='range'){
+    if(!shift) return [p.from,p.to];
+    const a=Date.parse(p.from),n=Date.parse(p.to)-a+864e5,f=x=>new Date(x).toISOString().slice(0,10); return [f(a-n),f(a-864e5)];
+  }
+  const w={month:1,quarter:3,half:6,year:12}[p.k], s=(p.k==='year'?1:(p.n-1)*w+1)+shift*w;
+  return [dYm(p.y,s)+'-01',dashEnd(dYm(p.y,s+w-1))];
+}
+const dMonths=(a,b)=>{const o=[];let y=+a.slice(0,4),m=+a.slice(5,7);while(dYm(y,m)<=b.slice(0,7)&&o.length<120){o.push(dYm(y,m));m++;}return o};
+/* 목표는 월 단위. 기간이 월 중간에서 끊기면 일수로 나눔 */
+function dashShare(ym,a,b){ const s=ym+'-01',e=dashEnd(ym),x=a>s?a:s,y=b<e?b:e; return x>y?0:(+y.slice(8)-+x.slice(8)+1)/+e.slice(8); }
+function dashSum(a,b,f){
+  const o={teu:0,amt:0,tgt:0,bsa:0,tamt:0,has:false};
+  for(const r of dash.rows) if(r.d>=a&&r.d<=b&&f(r)){o.teu+=r.teu;o.amt+=r.amt;}
+  for(const t of dash.targets) if(f(t)){const s=dashShare(t.ym,a,b); if(s){o.tgt+=t.teu*s;o.bsa+=(t.bsa||0)*s;o.tamt+=(t.amt||0)*s;o.has=true;}}
+  return o;
+}
+function dashGroup(a,b,key,f){
+  const g={}, at=k=>g[k]=g[k]||{teu:0,amt:0,tgt:0,bsa:0,tamt:0,has:false};
+  for(const r of dash.rows) if(r.d>=a&&r.d<=b&&f(r)){const o=at(key(r));o.teu+=r.teu;o.amt+=r.amt;}
+  for(const t of dash.targets) if(f(t)){const s=dashShare(t.ym,a,b); if(s){const o=at(key(t));o.tgt+=t.teu*s;o.bsa+=(t.bsa||0)*s;o.tamt+=(t.amt||0)*s;o.has=true;}}
+  return g;
+}
+
+/* ── 화면 ── */
+const DASH_M=[
+  {k:'teu',t:'실적',u:'TEU',v:o=>o.teu,f:v=>dN(v),s:v=>dN(v)},
+  {k:'rpt',t:'RPT',u:'USD/TEU',v:o=>o.teu?o.amt/o.teu:null,f:v=>v==null?'–':'$'+dN(v),s:v=>v==null?'–':'$'+dN(v)},
+  {k:'amt',t:'매출',u:'USD',v:o=>o.amt,f:dUsd,s:dUsd},
+  {k:'ach',t:'목표대비 달성률',u:'',v:o=>o.has&&o.tgt?o.teu/o.tgt:null,f:dPct,s:v=>v==null?'–':dN(v*100)+'%'}
+];
+const DASH_D=[['team','팀별','teams'],['zone','구간별','zones'],['ctry','국가별','ctrys'],['svc','서비스별','svcs']];
+
+function dashRender(){
+  const el=document.getElementById('pane-dash'), p=dash.per, [a,b]=dashRange(p), ys=[...new Set([p.y,...Object.keys(dash.months).map(k=>+k.slice(0,4)),...dash.targets.map(t=>+t.ym.slice(0,4))])].sort();
+  const cnt={month:12,quarter:4,half:2}[p.k], nm={month:i=>i+'월',quarter:i=>i+'분기',half:i=>i===1?'상반기':'하반기'}[p.k];
+  const ctl=p.k==='range'
+    ?`<input type="date" aria-label="시작일" value="${p.from}" onchange="dashSet({from:this.value})"> ~ <input type="date" aria-label="종료일" value="${p.to}" onchange="dashSet({to:this.value})">`
+    :`<select aria-label="연도" onchange="dashSet({y:+this.value})">${ys.map(y=>`<option value="${y}"${y===p.y?' selected':''}>${y}년</option>`).join('')}</select>`
+     +(cnt?`<select aria-label="세부 기간" onchange="dashSet({n:+this.value})">${Array.from({length:cnt},(_,i)=>`<option value="${i+1}"${i+1===p.n?' selected':''}>${nm(i+1)}</option>`).join('')}</select>`:'');
+  const upd=dash.meta.filter(m=>m.key!=='TARGET').map(m=>m.updated_at).sort().pop();
+  const un={}; for(const m of dMonths(a,b)) for(const k in (dash.un||{})[m]||{}) un[k]=(un[k]||0)+dash.un[m][k];
+  const uk=Object.keys(un).sort((x,y)=>un[y]-un[x]);
+  const none=dMonths(a,b).filter(m=>!dash.months[m]);
+  dash.noAct=none.length===dMonths(a,b).length;
+  el.innerHTML=`<div class="ds-bar"><span class="ds-seg" role="group" aria-label="기간 단위">${[['month','월별'],['quarter','분기별'],['half','반기별'],['year','연별'],['range','직접 입력']].map(([k,t])=>`<button class="${p.k===k?'on':''}" aria-pressed="${p.k===k}" onclick="dashKind('${k}')">${t}</button>`).join('')}</span>${ctl}
+    <span class="ds-note">${a} ~ ${b} · LPD 기준${none.length&&none.length<dMonths(a,b).length?` · <b>실적 없는 달: ${none.map(m=>+m.slice(5)+'월').join(', ')}</b> (목표에는 포함)`:''}</span><span style="flex:1"></span>
+    ${dash.mode==='server'&&upd?`<span class="ds-note">업데이트 ${dEsc(new Date(upd).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</span>`:''}
+    ${dash.mode!=='demo'?`<button class="ds-btn" title="ICON 수집 파일(.json), 3562 엑셀, 사업계획 엑셀" onclick="document.getElementById('ds-up').click()">데이터 올리기</button><input id="ds-up" type="file" accept=".xlsx,.xls,.json" multiple style="display:none" onchange="dashFiles(this.files,dash.mode==='local');this.value=''">`:''}
+    <button class="ds-btn" onclick="dashExit()">${dash.mode==='server'?'잠그기':'나가기'}</button></div>
+    ${dash.mode==='demo'?'<div class="ds-warn"><b>예시 데이터입니다.</b> 화면 확인용으로 만든 가상의 숫자이며 실제 실적이나 목표가 아닙니다.</div>':''}
+    ${dash.mode==='local'?'<div class="ds-warn"><b>이 브라우저에서만 보는 중입니다.</b> 저장되지 않으며 새로고침하면 사라집니다.</div>':''}
+    ${uk.length?`<details class="ds-un"><summary>구간이나 서비스가 분류되지 않은 화물 ${dN(uk.reduce((s,k)=>s+un[k],0))} TEU 확인하기</summary><table class="ds-tbl"><tr><th>LANE</th><th>ROUTE</th><th>POL → POD</th><th>미분류 항목</th><th>TEU</th></tr>${uk.slice(0,60).map(k=>{const x=k.split('|');return `<tr><td>${dEsc(x[0])}</td><td>${dEsc(x[1])}</td><td>${dEsc(x[2])}</td><td>${[x[3],x[4]].filter(Boolean).join(', ')}</td><td>${dN(un[k])}</td></tr>`}).join('')}</table></details>`:''}
+    ${DASH_D.map(d=>`<section class="ds-sec" id="ds-${d[0]}"></section>`).join('')}`;
+  DASH_D.forEach(dashSection);
+}
+function dashSection([dim,title,listKey]){
+  const [a,b]=dashRange(dash.per), [pa,pb]=dashRange(dash.per,-1), sel=dash.sel[dim], tm=dash.sel.team;
+  const base=dim==='team'?()=>true:r=>!tm||r.team===tm, f=r=>base(r)&&(!sel||r[dim]===sel);
+  const g=dashGroup(a,b,r=>r[dim],base), tot=dashSum(a,b,f), prev=dashSum(pa,pb,f);
+  let items=[...DASH_RULE[listKey]]; if(g[DASH_ETC]) items.push(DASH_ETC);
+  // 선택 전: 항목 비교 / 선택 후: 그 항목의 월별 추이 (기간이 짧으면 직전 6개월)
+  let data;
+  if(sel){
+    let ms=dMonths(a,b); const inP=new Set(ms); if(ms.length<3) ms=dMonths(dYm(+b.slice(0,4),+b.slice(5,7)-5)+'-01',b);
+    const gm=dashGroup(ms[0]+'-01',dashEnd(ms[ms.length-1]),r=>r.ym||r.d.slice(0,7),f);
+    data=ms.map(m=>({n:m,lab:+m.slice(5)+'월',out:!inP.has(m),o:gm[m]||{teu:0,amt:0,tgt:0,bsa:0,tamt:0}}));
+  }else{
+    data=items.filter(i=>g[i]).map(i=>({n:i,lab:i,o:g[i]}));
+    if(dim==='svc') data.sort((x,y)=>(x.n===DASH_ETC)-(y.n===DASH_ETC)||y.o.teu-x.o.teu);
+  }
+  document.getElementById('ds-'+dim).innerHTML=`<h2>${title}<small>${dEsc([dim!=='team'&&(tm||'전체 팀'),sel&&sel+' 월별 추이'].filter(Boolean).join(' · '))}</small></h2><div class="ds-grid">
+    <div class="ds-card ds-pick" role="group" aria-label="${title} 선택">${['',...items].map(i=>`<button class="${sel===i?'on':''}" aria-pressed="${sel===i}" data-dim="${dim}" data-v="${dEsc(i)}" onclick="dashPick(this)">${dEsc(i||'전체')}</button>`).join('')}</div>
+    ${DASH_M.map(m=>dashCard(dim,m,data,tot,prev,sel)).join('')}</div>`;
+}
+function dashCard(dim,m,data,tot,prev,sel){
+  const id=dim+'-'+m.k, tbl=dash.view[id]==='t', v=m.v(tot), pv=dash.noAct?null:m.v(prev);
+  let sub=''; 
+  if(m.k==='ach') sub=tot.has?`목표 ${dN(tot.tgt)}${tot.bsa?` · BSA 소진율 ${dPct(tot.teu/tot.bsa)}`:''}`:'목표 데이터 없음';
+  else if(tot.has&&m.k==='amt') sub=`목표 ${dUsd(tot.tamt)} · 달성 ${dPct(tot.tamt?tot.amt/tot.tamt:null)}`;
+  else if(tot.has&&m.k==='rpt'&&tot.tgt) sub=`목표 $${dN(tot.tamt/tot.tgt)}${pv?` · 직전 기간 ${v>=pv?'▲':'▼'} ${dPct(Math.abs(v/pv-1))}`:''}`;
+  else if(tot.has&&m.k==='teu') sub=`목표 ${dN(tot.tgt)} TEU${pv?` · 직전 기간 ${v>=pv?'▲':'▼'} ${dPct(Math.abs(v/pv-1))}`:''}`;
+  else if(pv) sub=`직전 기간 대비 ${v>=pv?'▲':'▼'} ${dPct(Math.abs(v/pv-1))}`;
+  const body=!data.length?'<div class="ds-empty">이 기간에는 데이터가 없습니다</div>'
+    :m.k==='ach'&&!data.some(x=>x.o.has)?'<div class="ds-empty">목표 엑셀이 연결되면<br>달성률이 표시됩니다</div>'
+    :tbl?dashTable(m,data,tot,sel):sel?dashCols(m,data):dashBars(dim,m,data);
+  return `<div class="ds-card"><div class="ds-head"><div>${m.t}<span class="ds-seg sm" role="group" aria-label="${m.t} 보기 방식"><button class="${tbl?'':'on'}" aria-pressed="${!tbl}" onclick="dashView('${id}','g')">그래프</button><button class="${tbl?'on':''}" aria-pressed="${tbl}" onclick="dashView('${id}','t')">표</button></span></div>
+    <div class="ds-num">${m.f(v)}<span>${v==null?'':m.u}</span></div><div class="ds-sub">${sub}</div></div><div class="ds-body">${body}</div></div>`;
+}
+const dashTip=(x,m)=>dEsc([x.n,`${m.t}  ${m.k==='amt'?'$'+dN(x.o.amt):m.f(m.v(x.o))}`,m.k!=='teu'&&`실적  ${dN(x.o.teu)} TEU`,(m.k==='teu'||m.k==='ach')&&x.o.has&&`목표  ${dN(x.o.tgt)}`,m.k==='rpt'&&x.o.has&&x.o.tgt&&`목표 RPT  $${dN(x.o.tamt/x.o.tgt)}`,m.k==='amt'&&x.o.has&&`목표 매출  $${dN(x.o.tamt)}`,(m.k==='teu'||m.k==='ach')&&x.o.bsa&&`BSA  ${dN(x.o.bsa)}`].filter(Boolean).join('\n'));
+/* 목표선: 실적 카드는 항목별 목표, 달성률 카드는 100% */
+const dashGoal=(m,o)=>!o.has?0:m.k==='teu'?o.tgt:m.k==='ach'?1:m.k==='amt'?o.tamt:m.k==='rpt'&&o.tgt?o.tamt/o.tgt:0;
+function dashBars(dim,m,data){
+  const mx=Math.max(1e-9,...data.map(x=>Math.max(m.v(x.o)||0,dashGoal(m,x.o))));
+  return data.map(x=>{const v=m.v(x.o),t=dashGoal(m,x.o);return `<button class="ds-row" data-dim="${dim}" data-v="${dEsc(x.n)}" data-tip="${dashTip(x,m)}" onclick="dashPick(this)"><span>${dEsc(x.lab)}</span><span class="ds-track"><span class="ds-fill" style="width:${Math.max(0,(v||0)/mx*100)}%"></span>${t?`<span class="ds-tick" style="left:calc(${t/mx*100}% - 2px)"></span>`:''}</span><span>${m.s(v)}</span></button>`}).join('')
+    +(data.some(x=>dashGoal(m,x.o))?`<p class="ds-note" style="margin-top:6px">세로선 = ${m.k==='ach'?'달성률 100%':m.k==='rpt'?'목표 RPT':m.k==='amt'?'목표 매출':'목표'}</p>`:'');
+}
+function dashCols(m,data){
+  const mx=Math.max(1e-9,...data.map(x=>Math.max(m.v(x.o)||0,dashGoal(m,x.o)))), few=data.length<=6;
+  return `<div class="ds-cols">${data.map(x=>{const v=m.v(x.o),h=Math.max(0,(v||0)/mx*100),t=dashGoal(m,x.o);return `<div class="ds-col${x.out?' out':''}" tabindex="0" data-tip="${dashTip(x,m)}"><div class="p"><div class="f" style="height:${h}%"></div>${t?`<div class="t" style="bottom:${t/mx*100}%"></div>`:''}${few?`<div class="v" style="bottom:${Math.max(h,t&&t/mx*100-h<12&&t/mx*100>h?t/mx*100:0)}%">${m.s(v)}</div>`:''}</div><div class="m">${few?x.lab:+x.n.slice(5)}</div></div>`}).join('')}</div>`;
+}
+function dashTable(m,data,tot,sel){
+  const C={teu:[['TEU',o=>dN(o.teu)],['목표',o=>o.has?dN(o.tgt):'–'],['비중',o=>dPct(tot.teu?o.teu/tot.teu:null)]],rpt:[['RPT',o=>m.f(m.v(o))],['목표',o=>o.has&&o.tgt?'$'+dN(o.tamt/o.tgt):'–'],['TEU',o=>dN(o.teu)]],
+    amt:[['매출(USD)',o=>dN(o.amt)],['목표',o=>o.has?dN(o.tamt):'–'],['비중',o=>dPct(tot.amt?o.amt/tot.amt:null)]],
+    ach:[['실적',o=>dN(o.teu)],['목표',o=>o.has?dN(o.tgt):'–'],['BSA',o=>o.bsa?dN(o.bsa):'–'],['달성률',o=>dPct(m.v(o))]]}[m.k].filter(c=>!(sel&&c[0]==='비중'));
+  return `<table class="ds-tbl"><tr><th>${sel?'월':'항목'}</th>${C.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${data.map(x=>`<tr><td>${dEsc(sel?x.n:x.lab)}</td>${C.map(c=>`<td>${c[1](x.o)}</td>`).join('')}</tr>`).join('')}<tr class="sum"><td>${sel?'선택 기간':'합계'}</td>${C.map(c=>`<td>${c[1](tot)}</td>`).join('')}</tr></table>`;
+}
+function dashPick(b){
+  const k=b.dataset.dim, v=b.dataset.v; dash.sel[k]=dash.sel[k]===v?'':v;
+  dashTipHide(); (k==='team'?DASH_D:DASH_D.filter(d=>d[0]===k)).forEach(dashSection);
+  const n=[...document.querySelectorAll(`#ds-${k} .ds-pick button`)].find(x=>x.dataset.v===dash.sel[k]); if(n) n.focus({preventScroll:true});
+}
+function dashView(id,v){ dash.view[id]=v; dashSection(DASH_D.find(d=>d[0]===id.split('-')[0])); }
+function dashKind(k){
+  const p=dash.per, [a,b]=dashRange(p); // 단위를 바꿔도 보고 있던 시점 유지
+  const m=+b.slice(5,7), y=+b.slice(0,4);
+  dash.per={...p,k,y,n:{month:m,quarter:Math.ceil(m/3),half:m>6?2:1}[k]||1,from:a,to:b}; dashRender();
+}
+function dashSet(o){
+  const n={...dash.per,...o}; if(n.k==='range'&&(!n.from||!n.to)) return;
+  if(n.k==='range'&&n.from>n.to){ if(o.from) n.to=n.from; else n.from=n.to; }
+  dash.per=n; dashRender();
+}
+function dashTipHide(){ const t=document.getElementById('ds-tip'); if(t) t.style.display='none'; }
+function dashTipShow(e){
+  const s=e.target.closest&&e.target.closest('#pane-dash [data-tip]'), t=document.getElementById('ds-tip');
+  if(!s) return dashTipHide();
+  t.textContent=s.dataset.tip; t.style.display='block';
+  const r=s.getBoundingClientRect(), x=e.clientX||r.left+r.width/2, y=e.clientY||r.top;
+  t.style.left=Math.min(x+14,innerWidth-t.offsetWidth-8)+'px'; t.style.top=Math.min(y+14,innerHeight-t.offsetHeight-8)+'px';
+}
+document.addEventListener('mousemove',dashTipShow); document.addEventListener('focusin',dashTipShow);
+
+/* ── 예시 데이터 (가상 숫자) ── */
+function dashDemo(){
+  let s=7; const R=()=>(s=(s*16807)%2147483647)/2147483647, pk=a=>a[Math.floor(R()*a.length)];
+  const P={KR:['KRPUS','KRINC'],CN:['CNSHA','CNTXG','CNTAO'],JP:['JPTYO','JPYOK','JPNGO'],VN:['VNSGN','VNHPH'],TH:['THLCH','THBKK'],RU:['RUVVO']};
+  const F=[['KCK',DASH_RULE.ncn,'KR','CN',26,210],['KCK',DASH_RULE.ncn,'CN','KR',34,330],['KCK',DASH_RULE.ecn,'KR','CN',30,190],['KCK',DASH_RULE.ecn,'CN','KR',38,310],
+    ['CKJ',['NCK'],'CN','JP',14,420],['CKJ',['NCK'],'JP','KR',12,360],['KJK',['NC1','NC2','BKS','DHA','BHA','HS2','JHS'],'JP','KR',44,340],['KJK',['NC1','NC2','BKS','DHA','HS2'],'KR','JP',40,380],
+    ['SEA',DASH_RULE.scn,'CN','KR',12,410],['SEA',['IHP','KHP','KVT','VTX','ANX','KTH'],'KR','VN',24,450],['SEA',['IHP','KTH','VTX'],'TH','KR',16,520],['SEA',['KHX','IQH'],'VN','JP',9,610],
+    ['RUS',['KRV','KRX'],'KR','RU',20,760],['RUS',['RCX'],'CN','RU',10,940]];
+  dash.months={}; dash.targets=[]; dash.meta=[]; const tg={};
+  for(let m=1;m<=11;m++){
+    const ym=dYm(2026,m), out=dash.months[ym]=[];
+    for(const [lane,rts,L,D,n,rate] of F) for(let i=0;i<n;i++){
+      const mn=lane==='KCK'&&L==='KR'&&R()<.07, r=[`${ym}-${String(1+Math.floor(R()*28)).padStart(2,'0')}`,lane,pk(rts),'',pk(P[L]),pk(P[D]),mn?'MNULN':'',R()<.12?'FEE':'COC',1+Math.floor(R()*22*(.85+.03*m)),0,''];
+      r[9]=Math.round(r[8]*rate*(.75+R()*.5)); out.push(r);
+      const c=dashClassify({d:r[0],lane,route:r[2],por:'',pol:r[4],pod:r[5],pvy:r[6],type:r[7]});
+      const k=[c.team,c.zone,c.ctry,c.svc].join('|'); tg[k]=(tg[k]||0)+r[8];
+    }
+  }
+  for(const k in tg){ const [team,zone,ctry,svc]=k.split('|'), q=.88+R()*.35; for(let m=1;m<=12;m++) dash.targets.push({ym:dYm(2026,m),team,zone,ctry,svc,teu:Math.round(tg[k]/11*q),bsa:Math.round(tg[k]/11*q*1.2),amt:Math.round(tg[k]/11*q*420)}); }
+  dash.mode='demo'; dash.per.y=0; dashIndex(); dashRender();
+}
 </script>
 </body>
 </html>
