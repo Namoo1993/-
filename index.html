@@ -329,6 +329,10 @@ table.rf-tbl{min-width:760px;table-layout:auto;font-size:12.5px}
 .ds-bar select,.ds-bar input[type=date]{height:34px;border:1px solid var(--border2);border-radius:var(--r-sm);padding:0 9px;background:var(--surface);color:var(--text);font:500 13px 'Noto Sans KR',sans-serif}
 .ds-btn{height:34px;padding:0 13px;border:1px solid var(--border2);border-radius:var(--r-sm);background:var(--surface);color:var(--text);font:500 13px 'Noto Sans KR',sans-serif;cursor:pointer}
 .ds-btn:hover{background:var(--surface2)}
+.ds-btn:disabled{opacity:.6;cursor:progress}
+.ds-icon-st{font-size:12.5px;line-height:1.6;margin:-6px 0 14px;padding:8px 14px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--border)}
+.ds-icon-st.ok{border-color:#9fd3ad;background:#effaf2}
+.ds-icon-st.err{border-color:#e7a3a3;background:#fdf0f0}
 .ds-btn.pri{background:var(--text);border-color:var(--text);color:#fff}
 #pane-dash button:focus-visible,#pane-dash input:focus-visible,#pane-dash select:focus-visible{outline:2px solid var(--dv);outline-offset:1px}
 .ds-note{font-size:12px;color:var(--text2);line-height:1.6}
@@ -2809,7 +2813,9 @@ window.addEventListener('message',e=>{
   const d=e.data;
   if(d.type==='READY'){ iconExt={ready:true,version:d.version||''}; if(document.getElementById('rf-ext')) renderRate(); }
   if(d.type==='ACK'&&d.res&&!d.res.ok){ addIconLog('시작 실패: '+(d.res.error||''),'err'); finishIconRun(null); }
-  if(d.type==='LOG') addIconLog(d.message,d.level);
+  if(d.type==='LOG'){ if(dashIcon.run) dashIconStatus(d.message,d.level); else addIconLog(d.message,d.level); }
+  if(d.type==='DASH_ACK'&&d.res&&!d.res.ok) dashIconDone({ok:false,error:'시작 실패: '+(d.res.error||'')});
+  if(d.type==='DASH_DONE') dashIconDone(d.result);
   if(d.type==='DONE') finishIconRun(d.result);
 });
 function pingIconExt(){ window.postMessage({source:'rate-input',type:'PING'},'*'); }
@@ -3124,6 +3130,7 @@ async function dashUnpack(s){
 
 /* ── 열기 ── */
 function openDash(){
+  pingIconExt(); // ICON 업데이트 버튼용 확장 프로그램 연결 확인
   if(dash.mode) return dashRender();
   let pw=''; try{pw=sessionStorage.getItem('dash_pw')||''}catch(e){}
   if(pw){ dash.pw=pw; dashLogin(true); } else dashLock();
@@ -3151,7 +3158,50 @@ async function dashLogin(quiet){
     dashIndex(); dashRender();
   }catch(e){ dash.mode=null; try{sessionStorage.removeItem('dash_pw')}catch(_){} dashLock(quiet&&/비밀번호/.test(e.message)?'':e.message); }
 }
-function dashExit(){ dash.mode=null;dash.tRaw=[];dash.laneOf={};dash.pw='';dash.months={};dash.rows=[];dash.targets=[];dash.meta=[];dash.per={k:'month',y:0,n:0,from:'',to:''};dash.sel={team:'',zone:'',ctry:'',svc:''};try{sessionStorage.removeItem('dash_pw')}catch(e){} dashLock(); }
+function dashExit(){ if(dashIcon.run&&!confirm('ICON 업데이트가 진행 중입니다. 지금 잠그면 받아온 실적이 저장되지 않습니다. 잠글까요?')) return; dash.mode=null;dash.tRaw=[];dash.laneOf={};dash.pw='';dash.months={};dash.rows=[];dash.targets=[];dash.meta=[];dash.per={k:'month',y:0,n:0,from:'',to:''};dash.sel={team:'',zone:'',ctry:'',svc:''};try{sessionStorage.removeItem('dash_pw')}catch(e){} dashLock(); }
+
+/* ── ICON에서 바로 업데이트 ──
+   확장 프로그램(ICON CONTRACT INPUT 2.5 이상)이 새 ICON 탭을 열고 로그인해서
+   3562를 L.P.D 기준, 1st·2nd VVD로 따로 조회한다. 받은 결과는 'ICON 수집 파일(.json)'과 같은 모양이다. */
+const dashIcon={run:false,msg:'',lvl:''};
+const dashIconMonths=()=>{const d=new Date();return [dYm(d.getFullYear(),d.getMonth()),dYm(d.getFullYear(),d.getMonth()+1)];}; // [지난달, 이번 달]
+function dashIconStatus(msg,lvl){
+  dashIcon.msg=msg; dashIcon.lvl=lvl==='ok'||lvl==='err'?lvl:'';
+  const el=document.getElementById('ds-icon-st');
+  if(el){ el.textContent=msg; el.className='ds-icon-st '+dashIcon.lvl; } else if(dash.mode==='server') dashRender();
+}
+async function dashIconStart(){
+  if(dashIcon.run||dash.mode!=='server') return;
+  if(!iconExt.ready){ pingIconExt(); await new Promise(r=>setTimeout(r,1000)); }
+  if(!iconExt.ready) return alert('ICON 확장 프로그램이 연결되지 않았습니다.\n\n이 브라우저에 ICON CONTRACT INPUT 확장(2.5.0 이상)이 켜져 있는지 확인하고 페이지를 새로고침해 주세요.');
+  const [v1,v2]=String(iconExt.version||'0').split('.').map(Number);
+  if(v1<2||(v1===2&&(v2||0)<5)) return alert(`ICON 확장 프로그램이 예전 버전(${iconExt.version||'?'})입니다.\n\n확장 관리 화면(edge://extensions 또는 chrome://extensions)에서 ICON CONTRACT INPUT의 [새로고침]을 누른 뒤 이 페이지도 새로고침해 주세요. 2.5.0 이상이 필요합니다.`);
+  const ms=dashIconMonths(), lab=ms.map(m=>`${m.slice(0,4)}년 ${+m.slice(5)}월`).join(', ');
+  if(!confirm(`ICON+ 3562에서 ${lab} 실적을 받아 DASHBOARD 데이터를 교체합니다.\n\n새 ICON 탭이 열리고 3~5분 정도 걸립니다. 끝나면 ICON 탭은 저절로 닫힙니다.\n진행할까요?`)) return;
+  dashIcon.run=true; dashIcon.msg='ICON 확장 프로그램에 요청하는 중…'; dashIcon.lvl=''; dashRender();
+  window.postMessage({source:'rate-input',type:'DASH_ICON',months:ms.map(m=>m.replace('-',''))},'*');
+}
+async function dashIconDone(res){
+  if(!dashIcon.run) return;
+  try{
+    if(!res||!res.ok) throw new Error((res&&res.error)||'알 수 없는 오류');
+    if(dash.mode!=='server') throw new Error('DASHBOARD가 잠겨 있어 저장하지 못했습니다');
+    const by=dashParseIcon(res), ks=Object.keys(by).sort(), skip=res.skipped||[];
+    const skipTxt=skip.length?` (ICON 결과 0건이라 건너뜀: ${skip.map(m=>+m.slice(4)+'월').join(', ')})`:'';
+    if(!ks.length) throw new Error('받아온 실적이 없습니다'+skipTxt);
+    const teu=rows=>(rows||[]).reduce((a,r)=>a+r[8],0);
+    // 이미 저장된 달보다 30% 넘게 줄었으면 서버 오류일 수 있으니 한 번 묻는다
+    const drop=ks.filter(k=>dash.months[k]&&teu(by[k])<teu(dash.months[k])*0.7);
+    if(drop.length&&!confirm('ICON에서 받은 실적이 저장된 값보다 크게 적습니다.\n\n'+drop.map(k=>`${k}: 저장된 ${dN(teu(dash.months[k]))} TEU → 새로 받은 ${dN(teu(by[k]))} TEU`).join('\n')+'\n\n그래도 교체할까요?'))
+      throw new Error('저장을 취소했습니다');
+    for(const k of ks){ await dashRpc('dash_put',{p_key:k,p_payload:await dashPack(by[k]),p_n:by[k].length,p_by:MY_NAME}); dash.months[k]=by[k]; }
+    dash.meta=await dashRpc('dash_list',{});
+    dashIndex();
+    dashIcon.msg=`✅ ICON 업데이트 완료 — ${ks.map(k=>`${+k.slice(5)}월 ${dN(teu(by[k]))} TEU`).join(', ')}${skipTxt}`; dashIcon.lvl='ok';
+    showToast('ICON 실적을 업데이트했습니다');
+  }catch(e){ dashIcon.msg='❌ ICON 업데이트 실패: '+e.message; dashIcon.lvl='err'; }
+  finally{ dashIcon.run=false; if(dash.mode) dashRender(); }
+}
 
 /* ── 3562 raw 읽기 ──
    원카운트: 2구간 B/L(T/S 등)은 구간마다 TEU를 나눠 각 항로에 0.5씩, 매출은 구간별 S.TTL1/S.TTL2 */
@@ -3244,8 +3294,14 @@ async function dashFiles(files,local){
     for(const f of files){
       if(/\.json$/i.test(f.name)){
         const j=JSON.parse(await f.text());
-        if(j.kind==='dashTarget'){ tg=(tg||[]).concat(j.targets); continue; }   // Claude가 변환한 목표 파일
-        if(j.kind!=='icon3562') throw new Error(f.name+': ICON 수집 파일이나 목표 파일이 아닙니다');
+        if(j.kind==='dashTarget'){ // 목표 파일: targets = [[YYYY-MM, 팀, 구간, 항로, TEU, BSA, 매출, 출처], ...]
+          const t=Array.isArray(j.targets)?j.targets:[];
+          const bad=t.filter(r=>!Array.isArray(r)||!/^20\d\d-(0[1-9]|1[0-2])$/.test(r[0])||!DASH_RULE.teams.includes(r[1])||![r[4],r[5],r[6]].every(x=>typeof x==='number'&&isFinite(x)));
+          if(!t.length) throw new Error(f.name+': 목표 행(targets)이 없습니다');
+          if(bad.length) throw new Error(`${f.name}: 형식이 맞지 않는 목표 행 ${bad.length}개 (예: ${JSON.stringify(bad[0]).slice(0,120)})`);
+          tg=(tg||[]).concat(t.map(r=>[r[0],r[1],r[2],String(r[3]||'').toUpperCase(),r[4],r[5],r[6],String(r[7]||'')])); continue;
+        }
+        if(j.kind!=='icon3562') throw new Error(f.name+': ICON 수집 파일이나 목표 파일(dashTarget)이 아닙니다');
         const b=dashParseIcon(j); for(const k in b) by[k]=b[k]; continue;
       }
       const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
@@ -3346,8 +3402,10 @@ function dashRender(){
   el.innerHTML=`<div class="ds-bar"><span class="ds-seg" role="group" aria-label="기간 단위">${[['month','월별'],['quarter','분기별'],['half','반기별'],['year','연별'],['range','직접 입력']].map(([k,t])=>`<button class="${p.k===k?'on':''}" aria-pressed="${p.k===k}" onclick="dashKind('${k}')">${t}</button>`).join('')}</span>${ctl}
     <span class="ds-note">${a} ~ ${b} · LPD 기준${none.length&&none.length<dMonths(a,b).length?` · <b>실적 없는 달: ${none.map(m=>+m.slice(5)+'월').join(', ')}</b> (목표에는 포함)`:''}</span><span style="flex:1"></span>
     ${dash.mode==='server'&&upd?`<span class="ds-note">업데이트 ${dEsc(new Date(upd).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</span>`:''}
-    ${dash.mode!=='demo'?`<button class="ds-btn" title="ICON 수집 파일(.json), 3562 엑셀, 사업계획 엑셀" onclick="document.getElementById('ds-up').click()">데이터 올리기</button><input id="ds-up" type="file" accept=".xlsx,.xls,.json" multiple style="display:none" onchange="dashFiles(this.files,dash.mode==='local');this.value=''">`:''}
+    ${dash.mode==='server'?`<button class="ds-btn pri" ${dashIcon.run?'disabled':''} title="ICON+ 3562에서 ${dashIconMonths().map(m=>+m.slice(5)+'월').join('·')} 실적을 다시 받아 저장합니다" onclick="dashIconStart()">${dashIcon.run?'ICON 조회 중…':'ICON 업데이트'}</button>`:''}
+    ${dash.mode!=='demo'?`<button class="ds-btn" title="ICON 수집 파일(.json), 목표 파일(.json), 3562 엑셀, 사업계획 엑셀" onclick="document.getElementById('ds-up').click()">데이터 올리기</button><input id="ds-up" type="file" accept=".xlsx,.xls,.json" multiple style="display:none" onchange="dashFiles(this.files,dash.mode==='local');this.value=''">`:''}
     <button class="ds-btn" onclick="dashExit()">${dash.mode==='server'?'잠그기':'나가기'}</button></div>
+    ${dash.mode==='server'&&dashIcon.msg?`<div id="ds-icon-st" class="ds-icon-st ${dashIcon.lvl||''}" role="status" aria-live="polite">${dEsc(dashIcon.msg)}</div>`:''}
     ${dash.mode==='demo'?'<div class="ds-warn"><b>예시 데이터입니다.</b> 화면 확인용으로 만든 가상의 숫자이며 실제 실적이나 목표가 아닙니다.</div>':''}
     ${dash.mode==='local'?'<div class="ds-warn"><b>이 브라우저에서만 보는 중입니다.</b> 저장되지 않으며 새로고침하면 사라집니다.</div>':''}
     ${uk.length?`<details class="ds-un"><summary>구간이나 서비스가 분류되지 않은 화물 ${dN(uk.reduce((s,k)=>s+un[k],0))} TEU 확인하기</summary><table class="ds-tbl"><tr><th>LANE</th><th>ROUTE</th><th>POL → POD</th><th>미분류 항목</th><th>TEU</th></tr>${uk.slice(0,60).map(k=>{const x=k.split('|');return `<tr><td>${dEsc(x[0])}</td><td>${dEsc(x[1])}</td><td>${dEsc(x[2])}</td><td>${[x[3],x[4]].filter(Boolean).join(', ')}</td><td>${dN(un[k])}</td></tr>`}).join('')}</table></details>`:''}
