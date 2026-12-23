@@ -3294,14 +3294,8 @@ async function dashFiles(files,local){
     for(const f of files){
       if(/\.json$/i.test(f.name)){
         const j=JSON.parse(await f.text());
-        if(j.kind==='dashTarget'){ // 목표 파일: targets = [[YYYY-MM, 팀, 구간, 항로, TEU, BSA, 매출, 출처], ...]
-          const t=Array.isArray(j.targets)?j.targets:[];
-          const bad=t.filter(r=>!Array.isArray(r)||!/^20\d\d-(0[1-9]|1[0-2])$/.test(r[0])||!DASH_RULE.teams.includes(r[1])||![r[4],r[5],r[6]].every(x=>typeof x==='number'&&isFinite(x)));
-          if(!t.length) throw new Error(f.name+': 목표 행(targets)이 없습니다');
-          if(bad.length) throw new Error(`${f.name}: 형식이 맞지 않는 목표 행 ${bad.length}개 (예: ${JSON.stringify(bad[0]).slice(0,120)})`);
-          tg=(tg||[]).concat(t.map(r=>[r[0],r[1],r[2],String(r[3]||'').toUpperCase(),r[4],r[5],r[6],String(r[7]||'')])); continue;
-        }
-        if(j.kind!=='icon3562') throw new Error(f.name+': ICON 수집 파일이나 목표 파일(dashTarget)이 아닙니다');
+        if(j.kind==='dashTarget'){ tg=(tg||[]).concat(j.targets); continue; }   // Claude가 변환한 목표 파일
+        if(j.kind!=='icon3562') throw new Error(f.name+': ICON 수집 파일이나 목표 파일이 아닙니다');
         const b=dashParseIcon(j); for(const k in b) by[k]=b[k]; continue;
       }
       const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
@@ -3403,7 +3397,7 @@ function dashRender(){
     <span class="ds-note">${a} ~ ${b} · LPD 기준${none.length&&none.length<dMonths(a,b).length?` · <b>실적 없는 달: ${none.map(m=>+m.slice(5)+'월').join(', ')}</b> (목표에는 포함)`:''}</span><span style="flex:1"></span>
     ${dash.mode==='server'&&upd?`<span class="ds-note">업데이트 ${dEsc(new Date(upd).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</span>`:''}
     ${dash.mode==='server'?`<button class="ds-btn pri" ${dashIcon.run?'disabled':''} title="ICON+ 3562에서 ${dashIconMonths().map(m=>+m.slice(5)+'월').join('·')} 실적을 다시 받아 저장합니다" onclick="dashIconStart()">${dashIcon.run?'ICON 조회 중…':'ICON 업데이트'}</button>`:''}
-    ${dash.mode!=='demo'?`<button class="ds-btn" title="ICON 수집 파일(.json), 목표 파일(.json), 3562 엑셀, 사업계획 엑셀" onclick="document.getElementById('ds-up').click()">데이터 올리기</button><input id="ds-up" type="file" accept=".xlsx,.xls,.json" multiple style="display:none" onchange="dashFiles(this.files,dash.mode==='local');this.value=''">`:''}
+    ${dash.mode!=='demo'?`<button class="ds-btn" title="ICON 수집 파일(.json), 3562 엑셀, 사업계획 엑셀" onclick="document.getElementById('ds-up').click()">데이터 올리기</button><input id="ds-up" type="file" accept=".xlsx,.xls,.json" multiple style="display:none" onchange="dashFiles(this.files,dash.mode==='local');this.value=''">`:''}
     <button class="ds-btn" onclick="dashExit()">${dash.mode==='server'?'잠그기':'나가기'}</button></div>
     ${dash.mode==='server'&&dashIcon.msg?`<div id="ds-icon-st" class="ds-icon-st ${dashIcon.lvl||''}" role="status" aria-live="polite">${dEsc(dashIcon.msg)}</div>`:''}
     ${dash.mode==='demo'?'<div class="ds-warn"><b>예시 데이터입니다.</b> 화면 확인용으로 만든 가상의 숫자이며 실제 실적이나 목표가 아닙니다.</div>':''}
