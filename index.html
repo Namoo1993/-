@@ -3054,7 +3054,7 @@ const DASH_RULE={
   zoneCtry:{NCN:'중국',ECN:'중국',SCN:'동남아',SEA:'동남아',JP:'일본',RU:'러시아'},
   ncn:['TPX','TP2','BXQ','BLQ','PBQ','PXG','AK3','AK4','DDB'],   // DDB = 대련          // AK6 → ECN 으로 확정
   ecn:['ISS','IS2','IS3','BNJ','NKX','TIS','TI2','ENS','EN2','MSK','BSN','KSN','DBS','AK6'],
-  scn:['IQH','KHX','KHP','IHS','IHP','KTH','VTX'],
+  scn:['IQH','KHX','KHP','IHS','IHP','KTH','VTX','KVT','BIH','KCI','ANX'],   // 이 서비스들은 LANE과 상관없이 POL이 CN이면 SCN, VN·TH·HK면 SEA (ANX는 LANE이 SA2)
   svcs:['KSN','DBS','ISS','AK3','ENS','TP2','TPX','BLQ','AK6','TIS','BSN','PBQ','BXQ','PXG','IS3','TI2','EN2','AK4','NKX','BNJ','IS2','MSK','NC1','NC2','BKS','DHA/BHA/DHS','JHS/HS2/SHS','NCK','IHP','IQH','KHP','BIH','KHX','KVT','KTH','VTX','IHS','ANX','KCI','KRV','KRX','RCX','DDB','SP1','SP2','SP3'],
   sp:['SP1','SP2','SP3'],
   // 항로로 구간을 못 정할 때(SP 항로, 한국 안 구간) 쓰는 중국 항구 구분
@@ -3068,14 +3068,14 @@ const DASH_SVC={}; DASH_RULE.svcs.forEach(s=>s.split('/').forEach(x=>DASH_SVC[x]
 function dashZone(lane,route,pol,pod){
   const cc=x=>String(x||'').split('/').map(c=>c.trim().slice(0,2)).filter(Boolean);
   const a=cc(pol), b=cc(pod), list=a.every(c=>c==='KR')?b:a.concat(b);
-  const rt=DASH_RULE.alias[route]||route;
+  const rt=DASH_RULE.alias[route]||route, sea=lane==='SEA'||DASH_RULE.scn.includes(rt);
   for(const c of list){
     if(c==='CN'){
       if((lane==='KCK'&&DASH_RULE.ncn.includes(rt))||rt==='NCK') return 'NCN';
       if(lane==='KCK'&&DASH_RULE.ecn.includes(rt)) return 'ECN';
-      if(lane==='SEA'&&DASH_RULE.scn.includes(rt)) return 'SCN';
+      if(DASH_RULE.scn.includes(rt)) return 'SCN';
     }else if(c==='JP'&&(lane==='KJK'||lane==='CKJ')) return 'JP';
-    else if((c==='VN'||c==='TH'||c==='HK')&&lane==='SEA') return 'SEA';
+    else if((c==='VN'||c==='TH'||c==='HK')&&sea) return 'SEA';
   }
   return DASH_ETC;
 }
@@ -3302,7 +3302,13 @@ function dashParsePlan(A){
   return out;
 }
 const dashTgtObjX=0;
-const dashTgtObj=t=>({ym:t[0],team:t[1],zone:t[2],ctry:DASH_RULE.zoneCtry[t[2]]||DASH_ETC,svc:DASH_SVC[t[3]]||(t[3]==='남중국신규'?'남중국 신규':DASH_ETC),teu:t[4],bsa:t[5],amt:t[6],src:t[7]});
+/* 저장된 목표는 올릴 때의 구간이 들어 있으므로, SCN/SEA 서비스는 출처(LANE ROUTE POL→POD)로 지금 규칙에 맞춰 다시 정한다 */
+function dashTgtZone(t){
+  const m=String(t[7]||'').match(/^(\S+) (\S+) (.+)→(.+)$/);
+  if(!m||t[1]==='러시아영업팀'||!DASH_RULE.scn.includes(t[3])) return t[2];
+  const z=dashZone(m[1],t[3],m[3],m[4]); return z===DASH_ETC?t[2]:z;
+}
+const dashTgtObj=t=>{const zone=dashTgtZone(t);return {ym:t[0],team:t[1],zone,ctry:DASH_RULE.zoneCtry[zone]||DASH_ETC,svc:DASH_SVC[t[3]]||(t[3]==='남중국신규'?'남중국 신규':DASH_ETC),teu:t[4],bsa:t[5],amt:t[6],src:t[7]}};
 async function dashFiles(files,local){
   files=[...files]; // 입력칸이 비워지기 전에 복사
   try{
