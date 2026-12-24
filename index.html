@@ -3057,6 +3057,8 @@ const DASH_RULE={
   scn:['IQH','KHX','KHP','IHS','IHP','KTH','VTX','KVT','BIH','KCI','ANX'],   // 이 서비스들은 LANE과 상관없이 POL이 CN이면 SCN, VN·TH·HK면 SEA (ANX는 LANE이 SA2)
   svcs:['KSN','DBS','ISS','AK3','ENS','TP2','TPX','BLQ','AK6','TIS','BSN','PBQ','BXQ','PXG','IS3','TI2','EN2','AK4','NKX','BNJ','IS2','MSK','NC1','NC2','BKS','DHA/BHA/DHS','JHS/HS2/SHS','NCK','IHP','IQH','KHP','BIH','KHX','KVT','KTH','VTX','IHS','ANX','KCI','KRV','KRX','RCX','DDB','SP1','SP2','SP3'],
   sp:['SP1','SP2','SP3'],
+  // 서비스 표시 순서를 직접 정한 것. 맨 위에 이 순서로 놓고, 나머지는 POL이 겹치는 것끼리 자동으로 모은다(dashOrder)
+  order:{ECN:['ISS','IS2','IS3','TIS','TI2'],'중국':['ISS','IS2','IS3','TIS','TI2']},
   // 항로로 구간을 못 정할 때(SP 항로, 한국 안 구간) 쓰는 중국 항구 구분
   cnPort:{NCN:['CNDLC','CNTXG','CNTSN','CNTAO','CNYNT','CNLYG','CNWEI','CNMNR','CNRZH','CNYIK'],ECN:['CNSHA','CNNGB','CNNKG','CNZJG','CNTAG','CNNTG'],SCN:['CNSHK','CNXMN','CNYTN','CNNSA','CNCAN']},
   alias:{TIS2:'TI2'}
@@ -3459,7 +3461,8 @@ function dashOrder(dim,item){
     for(const [x,y] of [[A,B],[Ar,B],[A,Br],[Ar,Br]]){ const v=sim(x[x.length-1],y[0]); if(v>m+1e-9){m=v;o=[...x,...y];} }
     G[i]=o; G.splice(j,1);
   }
-  return dash.ord[key]={list:[...G.flat(),...byIx.filter(v=>!ok(v)&&v!==DASH_ETC),...byIx.filter(v=>v===DASH_ETC)],ports};
+  const fix=(DASH_RULE.order[item]||[]).filter(v=>all.has(v)), auto=[...G.flat(),...byIx.filter(v=>!ok(v)&&v!==DASH_ETC),...byIx.filter(v=>v===DASH_ETC)];
+  return dash.ord[key]={list:[...fix,...auto.filter(v=>!fix.includes(v))],ports};
 }
 function dashSvcs(dim,item,base,keep){
   const h=new Set(keep); for(const l of [dash.rows,dash.targets]) for(const r of l) if(r[dim]===item&&base(r)) h.add(r.svc);
