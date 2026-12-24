@@ -2775,7 +2775,7 @@ function renderRateFolderBody(p){
         <span class="rate-sub" style="margin-left:6px">${checked.length
           ?`체크한 화주 ${checked.length}개 · 유효기간 `+ckMonths.map(m=>`${m.slice(5)}/01~${m.slice(5)}/${lastDay(m)}`).join(', ')+' · 기존 운임 유지'
           :'아래 표에서 ICON에 올릴 화주를 체크하세요'}</span>
-        <div class="rate-sub" id="rf-ext">${iconExt.ready?`🟢 ICON 확장 프로그램 연결됨 (v${esc(iconExt.version)})`:'⚪ ICON 확장 프로그램(v2.3) 연결 안 됨 — chrome://extensions 에서 확장 프로그램을 새로고침한 뒤 이 페이지도 새로고침하세요'}</div>
+        <div class="rate-sub" id="rf-ext">${iconExt.ready?(iconExtOld()?`🔴 ICON 확장 프로그램이 예전 버전(v${esc(iconExt.version)}) — 확장 관리 화면에서 새로고침 필요 (v${ICON_EXT_MIN} 이상)`:`🟢 ICON 확장 프로그램 연결됨 (v${esc(iconExt.version)})`):'⚪ ICON 확장 프로그램(v2.3) 연결 안 됨 — chrome://extensions 에서 확장 프로그램을 새로고침한 뒤 이 페이지도 새로고침하세요'}</div>
       </div>
       <label class="rate-sub" style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="rf-dry"${rateDry?' checked':''} onchange="rateDry=this.checked"> 확인 모드(저장 안 함)</label>
       ${iconRun?`<button class="tpl-btn danger" onclick="stopIconRun()">중단</button>`
@@ -2846,7 +2846,15 @@ function addIconLog(text,level){
 function blobToBase64(blob){
   return new Promise((ok,ng)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]); r.onerror=ng; r.readAsDataURL(blob); });
 }
+/* 이보다 낮은 확장은 Validity 오류를 못 고치고 실패해도 완료로 표시하므로 입력을 막는다 */
+const ICON_EXT_MIN='2.5.3';
+function iconExtOld(){
+  const a=String(iconExt.version||'0').split('.').map(Number), b=ICON_EXT_MIN.split('.').map(Number);
+  for(let i=0;i<3;i++){ if((a[i]||0)!==b[i]) return (a[i]||0)<b[i]; }
+  return false;
+}
 async function startIconRun(){
+  if(iconExtOld()) return alert(`ICON 확장 프로그램이 예전 버전(${iconExt.version||'?'})이라 입력을 시작하지 않습니다.\n\n확장 관리 화면(edge://extensions 또는 chrome://extensions)에서 ICON CONTRACT INPUT의 [새로고침]을 누른 뒤 이 페이지도 새로고침(F5)해 주세요. ${ICON_EXT_MIN} 이상이 필요합니다.`);
   const p=rateStaff.find(x=>x.id===rateOpenId); if(!p) return;
   const list=rateVisibleFiles(p.id).filter(f=>rateChecked.has(f.id));
   if(!list.length){ showToast('ICON에 올릴 화주를 체크하세요'); return; }
