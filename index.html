@@ -319,7 +319,7 @@ table.rf-tbl{min-width:760px;table-layout:auto;font-size:12.5px}
 .mf-stat{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:6px}
 
 /* ── 영업 DASHBOARD ── */
-#pane-dash{--dv:#2a78d6;--dv-soft:#a9c9ef;--dv-track:#f0ede6}
+#pane-dash{--dv:#2a78d6;--dv-soft:#a9c9ef;--dv-over:#0a2a5e;--dv-over-soft:#5f86bd;--dv-track:#f0ede6}
 .ds-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
 .ds-seg{display:inline-flex;border:1px solid var(--border2);border-radius:var(--r-sm);overflow:hidden}
 .ds-seg button{height:32px;padding:0 13px;border:0;background:var(--surface);color:var(--text2);font:500 13px 'Noto Sans KR',sans-serif;cursor:pointer}
@@ -364,15 +364,17 @@ table.rf-tbl{min-width:760px;table-layout:auto;font-size:12.5px}
 .ds-track{position:relative;height:14px}
 .ds-fill{position:absolute;left:0;top:0;bottom:0;background:var(--dv);border-radius:0 4px 4px 0}
 .ds-goal{position:absolute;left:0;top:0;bottom:0;background:#e2ded4;border-radius:0 4px 4px 0}
-.ds-tick{position:absolute;top:0;bottom:0;width:2px;background:var(--surface)}
+.ds-tick{position:absolute;top:0;bottom:0;min-width:5px;background:var(--dv-over);border-left:2px solid var(--surface);border-radius:0 4px 4px 0}
 .ds-key{display:inline-block;width:14px;height:8px;border-radius:2px;background:#e2ded4;vertical-align:middle;margin-right:5px}
+.ds-key.o{background:var(--dv-over);margin-left:10px}
 .ds-cols{display:flex;align-items:flex-end;gap:4px;height:100%;padding-top:16px}
 .ds-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--text2)}
 .ds-col .p{flex:1;width:100%;position:relative}
 .ds-col .f{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(24px,80%);background:var(--dv);border-radius:4px 4px 0 0}
 .ds-col.out .f{background:var(--dv-soft)}
 .ds-col .g{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(24px,80%);background:#e2ded4;border-radius:4px 4px 0 0}
-.ds-col .t{position:absolute;left:50%;transform:translateX(-50%);width:min(24px,80%);height:2px;background:var(--surface)}
+.ds-col .t{position:absolute;left:50%;transform:translateX(-50%);width:min(24px,80%);min-height:5px;background:var(--dv-over);border-bottom:2px solid var(--surface);border-radius:4px 4px 0 0}
+.ds-col.out .t{background:var(--dv-over-soft)}
 .ds-col .v{position:absolute;left:50%;transform:translate(-50%,-2px);white-space:nowrap;color:var(--text);font-size:10.5px}
 .ds-col .m{border-top:1px solid var(--border2);width:calc(100% + 4px);text-align:center;padding-top:4px}
 .ds-tbl{width:100%;min-width:0;table-layout:auto;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
@@ -3458,14 +3460,14 @@ const dashTip=(x,m)=>dEsc([x.n,`${m.t}  ${m.k==='amt'?'$'+dN(x.o.amt):m.f(m.v(x.
 const dashGoal=(m,o)=>!o.has?0:m.k==='teu'?o.tgt:m.k==='ach'?1:m.k==='amt'?o.tamt:m.k==='rpt'&&o.tgt?o.tamt/o.tgt:0;
 function dashBars(dim,m,data){
   const mx=Math.max(1e-9,...data.map(x=>Math.max(m.v(x.o)||0,dashGoal(m,x.o))));
-  return data.map(x=>{const v=m.v(x.o),t=dashGoal(m,x.o);return `<button class="ds-row" data-dim="${dim}" data-v="${dEsc(x.n)}" data-tip="${dashTip(x,m)}" onclick="dashPick(this)"><span>${dEsc(x.lab)}</span><span class="ds-track">${t?`<span class="ds-goal" style="width:${t/mx*100}%"></span>`:''}<span class="ds-fill" style="width:${Math.max(0,(v||0)/mx*100)}%"></span>${t&&(v||0)>t?`<span class="ds-tick" style="left:calc(${t/mx*100}% - 1px)"></span>`:''}</span><span>${m.s(v)}</span></button>`}).join('')
+  return data.map(x=>{const v=m.v(x.o),t=dashGoal(m,x.o);return `<button class="ds-row" data-dim="${dim}" data-v="${dEsc(x.n)}" data-tip="${dashTip(x,m)}" onclick="dashPick(this)"><span>${dEsc(x.lab)}</span><span class="ds-track">${t?`<span class="ds-goal" style="width:${t/mx*100}%"></span>`:''}<span class="ds-fill" style="width:${Math.max(0,(v||0)/mx*100)}%"></span>${t&&(v||0)>t?`<span class="ds-tick" style="left:${t/mx*100}%;width:${(v-t)/mx*100}%"></span>`:''}</span><span>${m.s(v)}</span></button>`}).join('')
     +dashGoalKey(m,data);
 }
-const dashGoalKey=(m,data)=>data.some(x=>dashGoal(m,x.o))?`<p class="ds-note" style="margin-top:6px"><span class="ds-key"></span>회색 막대 = ${m.k==='ach'?'달성률 100%':m.k==='rpt'?'목표 RPT':m.k==='amt'?'목표 매출':'목표'} (넘으면 흰 줄로 표시)</p>`:'';
+const dashGoalKey=(m,data)=>data.some(x=>dashGoal(m,x.o))?`<p class="ds-note" style="margin-top:6px"><span class="ds-key"></span>${m.k==='ach'?'달성률 100%':m.k==='rpt'?'목표 RPT':m.k==='amt'?'목표 매출':'목표'}${data.some(x=>dashGoal(m,x.o)&&(m.v(x.o)||0)>dashGoal(m,x.o))?'<span class="ds-key o"></span>목표 초과분':''}</p>`:'';
 function dashCols(m,data){
   const mx=Math.max(1e-9,...data.map(x=>Math.max(m.v(x.o)||0,dashGoal(m,x.o)))), few=data.length<=6;
   const key=dashGoalKey(m,data);
-  return `<div class="ds-cols"${key?' style="height:calc(100% - 26px)"':''}>${data.map(x=>{const v=m.v(x.o),h=Math.max(0,(v||0)/mx*100),t=dashGoal(m,x.o);return `<div class="ds-col${x.out?' out':''}" tabindex="0" data-tip="${dashTip(x,m)}"><div class="p">${t?`<div class="g" style="height:${t/mx*100}%"></div>`:''}<div class="f" style="height:${h}%"></div>${t&&(v||0)>t?`<div class="t" style="bottom:calc(${t/mx*100}% - 1px)"></div>`:''}${few?`<div class="v" style="bottom:${Math.max(h,t&&t/mx*100-h<12&&t/mx*100>h?t/mx*100:0)}%">${m.s(v)}</div>`:''}</div><div class="m">${few?x.lab:+x.n.slice(5)}</div></div>`}).join('')}</div>${key}`;
+  return `<div class="ds-cols"${key?' style="height:calc(100% - 26px)"':''}>${data.map(x=>{const v=m.v(x.o),h=Math.max(0,(v||0)/mx*100),t=dashGoal(m,x.o);return `<div class="ds-col${x.out?' out':''}" tabindex="0" data-tip="${dashTip(x,m)}"><div class="p">${t?`<div class="g" style="height:${t/mx*100}%"></div>`:''}<div class="f" style="height:${h}%"></div>${t&&(v||0)>t?`<div class="t" style="bottom:${t/mx*100}%;height:${(v-t)/mx*100}%"></div>`:''}${few?`<div class="v" style="bottom:${Math.max(h,t&&t/mx*100-h<12&&t/mx*100>h?t/mx*100:0)}%">${m.s(v)}</div>`:''}</div><div class="m">${few?x.lab:+x.n.slice(5)}</div></div>`}).join('')}</div>${key}`;
 }
 function dashTable(m,data,tot,sel){
   const C={teu:[['TEU',o=>dN(o.teu)],['목표',o=>o.has?dN(o.tgt):'–'],['비중',o=>dPct(tot.teu?o.teu/tot.teu:null)]],rpt:[['RPT',o=>m.f(m.v(o))],['목표',o=>o.has&&o.tgt?'$'+dN(o.tamt/o.tgt):'–'],['TEU',o=>dN(o.teu)]],
