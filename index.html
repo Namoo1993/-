@@ -341,19 +341,23 @@ table.rf-tbl{min-width:760px;table-layout:auto;font-size:12.5px}
 .ds-sec h2{font-size:16px;font-weight:700;margin:0 0 8px;display:flex;align-items:baseline;gap:10px}
 .ds-sec h2 select{height:28px;border:1px solid var(--border2);border-radius:var(--r-sm);padding:0 8px;background:var(--surface);color:var(--text);font:500 12.5px 'Noto Sans KR',sans-serif;cursor:pointer}
 .ds-sec h2 small{font-size:12px;font-weight:400;color:var(--text2)}
-.ds-grid{display:grid;grid-template-columns:172px repeat(4,minmax(0,1fr));gap:10px}
+.ds-grid{display:grid;grid-template-columns:196px repeat(4,minmax(0,1fr));gap:10px}
 .ds-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);height:350px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
 .ds-pick{padding:6px;overflow-y:auto}
 .ds-pick button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:var(--r-sm);font:500 13px 'Noto Sans KR',sans-serif;color:var(--text2);cursor:pointer}
 .ds-pick button:hover{background:var(--surface2)}
 .ds-pick button.on{background:var(--text);color:#fff}
-.ds-pick button i{float:right;font-style:normal;font-size:11px;opacity:.6}
-.ds-svc{margin:2px 0 6px 10px;padding-left:4px;border-left:2px solid var(--border2)}
+.ds-chk small{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:400;color:var(--text3)}
+.ds-chk.it{padding:8px 10px;margin-bottom:1px}
+.ds-chk.it i{margin-left:auto;font-style:normal;font-size:11px;opacity:.6}
+.ds-svc{margin:2px 0 6px 6px;padding-left:2px;border-left:2px solid var(--border2)}
 .ds-pick .ds-svc .clr{padding:5px 10px;font-size:12px;text-decoration:underline}
-.ds-chk{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:var(--r-sm);font:500 13px 'Noto Sans KR',sans-serif;color:var(--text2);cursor:pointer}
+.ds-chk{display:flex;align-items:center;gap:7px;padding:6px 7px;border-radius:var(--r-sm);font:500 13px 'Noto Sans KR',sans-serif;color:var(--text2);cursor:pointer}
 .ds-chk:hover{background:var(--surface2)}
 .ds-chk input{width:15px;height:15px;margin:0;accent-color:var(--text);cursor:pointer}
 .ds-chk:has(input:checked){color:var(--text);background:var(--surface2)}
+.ds-chk.it:has(input:checked){color:#fff;background:var(--text)}
+.ds-chk.it input{accent-color:var(--dv)}
 .ds-head{padding:12px 14px 8px;border-bottom:1px solid var(--border)}
 .ds-head>div:first-child{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;color:var(--text2)}
 .ds-num{font-size:25px;font-weight:700;letter-spacing:-.02em;margin-top:4px;white-space:nowrap}
@@ -396,7 +400,7 @@ table.rf-tbl{min-width:760px;table-layout:auto;font-size:12.5px}
 .ds-un{margin:0 0 14px;font-size:13px}
 .ds-un summary{cursor:pointer;color:var(--text2)}
 .ds-un table{max-width:560px;background:var(--surface);margin-top:8px}
-@media(max-width:1180px){.ds-grid{grid-template-columns:1fr 1fr}.ds-pick{grid-column:1/-1;height:auto;max-height:150px;flex-direction:row;flex-wrap:wrap}.ds-pick button{width:auto}.ds-chk{display:inline-flex}.ds-pick button i{float:none;margin-left:6px}}
+@media(max-width:1180px){.ds-grid{grid-template-columns:1fr 1fr}.ds-pick{grid-column:1/-1;height:auto;max-height:150px;flex-direction:row;flex-wrap:wrap}.ds-pick button{width:auto}.ds-chk{display:inline-flex}}
 @media(max-width:640px){.ds-grid{grid-template-columns:minmax(0,1fr)}.tab-bar{flex-wrap:wrap}}
 </style>
 </head>
@@ -3113,7 +3117,7 @@ const DASH_LANE={}; // 2구간 항로의 LANE 보충용
 [['KCK','DDB KSN DBS ISS AK3 ENS TP2 TPX BLQ AK6 TIS BSN PBQ BXQ PXG IS3 TI2 EN2 AK4 NKX BNJ IS2 MSK'],['KJK','NC1 NC2 BKS DHA BHA DHS JHS HS2 SHS'],['CKJ','NCK'],['SEA','IHP IQH KHP BIH KHX KVT KTH VTX IHS KCI'],['SA2','ANX'],['KRK','KRV KRX'],['CKR','RCX']].forEach(([l,r])=>r.split(' ').forEach(x=>DASH_LANE[x]=l));
 
 const dash={laneOf:{},tRaw:[],mode:null,pw:'',months:{},meta:[],targets:[],rows:[],by:null,view:{},
-  sel:{team:'',zone:'',ctry:''},st:{zone:'',ctry:''},sub:{zone:[],ctry:[]},cmp:{},per:{k:'month',y:0,n:0,from:'',to:''}};
+  sel:{team:'',zone:[],ctry:[]},st:{zone:'',ctry:''},sub:{zone:{},ctry:{}},cmp:{},ord:{},per:{k:'month',y:0,n:0,from:'',to:''}};
 const dEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const dN=(v,d=0)=>v==null||!isFinite(v)?'–':Number(v).toLocaleString('ko-KR',{maximumFractionDigits:d,minimumFractionDigits:d});
 const dUsd=v=>Math.abs(v)>=1e6?'$'+dN(v/1e6,2)+'M':Math.abs(v)>=1e4?'$'+dN(v/1e3,0)+'K':'$'+dN(v);
@@ -3171,7 +3175,7 @@ async function dashLogin(quiet){
     dashIndex(); dashRender();
   }catch(e){ dash.mode=null; try{sessionStorage.removeItem('dash_pw')}catch(_){} dashLock(quiet&&/비밀번호/.test(e.message)?'':e.message); }
 }
-function dashExit(){ if(dashIcon.run&&!confirm('ICON 업데이트가 진행 중입니다. 지금 잠그면 받아온 실적이 저장되지 않습니다. 잠글까요?')) return; dash.mode=null;dash.tRaw=[];dash.laneOf={};dash.pw='';dash.months={};dash.rows=[];dash.targets=[];dash.meta=[];dash.per={k:'month',y:0,n:0,from:'',to:''};dash.sel={team:'',zone:'',ctry:''};dash.st={zone:'',ctry:''};dash.sub={zone:[],ctry:[]};dash.cmp={};try{sessionStorage.removeItem('dash_pw')}catch(e){} dashLock(); }
+function dashExit(){ if(dashIcon.run&&!confirm('ICON 업데이트가 진행 중입니다. 지금 잠그면 받아온 실적이 저장되지 않습니다. 잠글까요?')) return; dash.mode=null;dash.tRaw=[];dash.laneOf={};dash.pw='';dash.months={};dash.rows=[];dash.targets=[];dash.meta=[];dash.per={k:'month',y:0,n:0,from:'',to:''};dash.sel={team:'',zone:[],ctry:[]};dash.st={zone:'',ctry:''};dash.sub={zone:{},ctry:{}};dash.ord={};dash.cmp={};try{sessionStorage.removeItem('dash_pw')}catch(e){} dashLock(); }
 
 /* ── ICON에서 바로 업데이트 ──
    확장 프로그램(ICON CONTRACT INPUT 2.5 이상)이 새 ICON 탭을 열고 로그인해서
@@ -3344,7 +3348,7 @@ async function dashFiles(files,local){
 
 /* ── 집계 ── */
 function dashIndex(){
-  dash.rows=[]; dash.un={};
+  dash.rows=[]; dash.un={}; dash.ord={};
   for(const k in dash.months) for(const a of dash.months[k]){
     const r={d:a[0],lane:a[1],route:a[2],por:a[3],pol:a[4],pod:a[5],pvy:a[6],type:a[7],teu:a[8],amt:a[9],lpol:a[11],lpod:a[12]};
     const c=dashClassify(r); if(!c) continue;
@@ -3352,7 +3356,7 @@ function dashIndex(){
       const u=[r.lane||'(빈칸)',r.route||'(빈칸)',(r.lpol||r.pol).slice(0,2)+' → '+(r.lpod||r.pod).slice(0,2),c.zone===DASH_ETC?'구간':'',c.svc===DASH_ETC?'서비스':''].join('|');
       (dash.un[k]=dash.un[k]||{})[u]=(dash.un[k][u]||0)+r.teu;
     }
-    dash.rows.push({d:r.d,teu:r.teu,amt:r.amt,...c});
+    dash.rows.push({d:r.d,teu:r.teu,amt:r.amt,lp:r.lpol||r.pol,ld:r.lpod||r.pod,...c});
   }
   if(!dash.per.y){
     const last=Object.keys(dash.months).sort().pop()||(dash.targets.map(t=>t.ym).sort()[0])||new Date().toISOString().slice(0,7);
@@ -3419,35 +3423,72 @@ function dashRender(){
     ${DASH_D.map(d=>`<section class="ds-sec" id="ds-${d[0]}"></section>`).join('')}`;
   DASH_D.forEach(dashSection);
 }
-/* 구간·국가를 하나 고르면 그 아래에 속한 서비스가 펼쳐지고, 서비스는 여러 개 체크할 수 있다(dash.sub)
+/* 구간·국가는 여러 개 고를 수 있다(dash.sel[dim] 배열). 고른 항목 아래에 소속 서비스가 펼쳐지고, 서비스도 항목마다 여러 개 체크한다(dash.sub[dim][항목])
    서비스 목록은 실적·목표에 실제로 있는 조합으로 만든다. 한 서비스가 여러 구간에 걸치면 각각에 나온다 */
+const dSelArr=dim=>{const s=dash.sel[dim];return Array.isArray(s)?s:s?[s]:[]};
+/* 서비스 순서: POL이 겹치는 서비스끼리 모은다. 팀·기간과 상관없이 불러온 전체 데이터로 정해 순서가 흔들리지 않는다.
+   한국 항구는 모든 서비스에 겹치므로 빼고, 해외 POL이 없는 서비스(수출만 있는 경우)는 POD를 대신 쓴다. 물량 5% 미만 항구는 무시 */
+function dashOrder(dim,item){
+  const key=dim+'|'+item; if(dash.ord[key]) return dash.ord[key];
+  const P={}, D={}, add=(o,s,t,teu)=>String(t||'').split('/').map(x=>x.trim()).filter(x=>x&&x.slice(0,2)!=='KR').forEach(x=>{(o[s]=o[s]||{})[x]=(o[s][x]||0)+teu;}), all=new Set();
+  for(const r of dash.rows) if(r[dim]===item){ all.add(r.svc); add(P,r.svc,r.lp,r.teu); add(D,r.svc,r.ld,r.teu); }
+  const has=new Set(all);
+  for(const t of dash.targets) if(t[dim]===item){ all.add(t.svc); if(!has.has(t.svc)){ const x=String(t.src||'').split(' ').pop().split('→'); if(x.length===2){ add(P,t.svc,x[0],t.teu); add(D,t.svc,x[1],t.teu); } } }
+  const ix=x=>{const i=DASH_RULE.svcs.indexOf(x);return i<0?1e3:i}, ports={};
+  for(const v of all){
+    const o=P[v]||D[v]||{}, sum=Object.values(o).reduce((a,b)=>a+b,0);
+    ports[v]=Object.entries(o).map(([p,t])=>[p,sum?t/sum:0]).filter(x=>x[1]>=.05).sort((a,b)=>b[1]-a[1]);
+  }
+  const sim=(x,y)=>{ // 겹치는 항구 비율과 겹치는 물량 비율의 평균
+    const A=Object.fromEntries(ports[x]), B=Object.fromEntries(ports[y]), c=Object.keys(A).filter(p=>B[p]);
+    return (c.length/(new Set([...Object.keys(A),...Object.keys(B)]).size||1)+c.reduce((s,p)=>s+Math.min(A[p],B[p]),0))/2;
+  };
+  const byIx=[...all].sort((x,y)=>ix(x)-ix(y)), ok=v=>v!==DASH_ETC&&ports[v].length;
+  let G=byIx.filter(ok).map(v=>[v]);
+  while(G.length>1){ // 가장 비슷한 두 묶음을 합치고, 맞닿는 쪽이 가장 비슷하도록 방향을 맞춘다
+    let best=[0,-1,-1];
+    for(let i=0;i<G.length;i++) for(let j=i+1;j<G.length;j++){ let t=0; for(const x of G[i]) for(const y of G[j]) t+=sim(x,y); t/=G[i].length*G[j].length; if(t>best[0]+1e-9) best=[t,i,j]; }
+    if(best[1]<0) break; // 겹치는 항구가 없으면 따로 둔다
+    const [,i,j]=best, A=G[i], B=G[j], Ar=[...A].reverse(), Br=[...B].reverse(); let o=null, m=-1;
+    for(const [x,y] of [[A,B],[Ar,B],[A,Br],[Ar,Br]]){ const v=sim(x[x.length-1],y[0]); if(v>m+1e-9){m=v;o=[...x,...y];} }
+    G[i]=o; G.splice(j,1);
+  }
+  return dash.ord[key]={list:[...G.flat(),...byIx.filter(v=>!ok(v)&&v!==DASH_ETC),...byIx.filter(v=>v===DASH_ETC)],ports};
+}
 function dashSvcs(dim,item,base,keep){
   const h=new Set(keep); for(const l of [dash.rows,dash.targets]) for(const r of l) if(r[dim]===item&&base(r)) h.add(r.svc);
-  const o=DASH_RULE.svcs, ix=x=>x===DASH_ETC?1e4:o.includes(x)?o.indexOf(x):1e3;
-  return [...h].sort((x,y)=>ix(x)-ix(y));
+  return dashOrder(dim,item).list.filter(x=>h.has(x));
 }
 function dashSection([dim,title,listKey]){
-  const sel=dash.sel[dim], sub=sel&&dash.sub[dim]||[], cmp=!!(sel&&dash.cmp[dim]), tm=dim==='team'?'':(dash.st[dim]||''), [a,b]=dashRange(dash.per), [pa,pb]=dashRange(dash.per,-1);
-  const base=dim==='team'?()=>true:r=>!tm||r.team===tm, f=r=>base(r)&&(!sel||r[dim]===sel)&&(!sub.length||sub.includes(r.svc));
+  const multi=dim!=='team', sa=dSelArr(dim), S=multi?dash.sub[dim]:{}, sel=sa.join('·'), cmp=!!(multi&&sel&&dash.cmp[dim]), tm=multi?(dash.st[dim]||''):'', [a,b]=dashRange(dash.per), [pa,pb]=dashRange(dash.per,-1);
+  const base=multi?r=>!tm||r.team===tm:()=>true, f=r=>base(r)&&(!sa.length||sa.includes(r[dim])&&(!(S[r[dim]]||[]).length||S[r[dim]].includes(r.svc)));
   const g=dashGroup(a,b,r=>r[dim],base), tot=dashSum(a,b,f), prev=dashSum(pa,pb,f);
   let items=[...DASH_RULE[listKey]]; for(const k in g) if(k!==DASH_ETC&&!items.includes(k)) items.push(k); if(g[DASH_ETC]) items.push(DASH_ETC);
-  const svcs=sel&&dim!=='team'?dashSvcs(dim,sel,base,sub):[];
-  // 선택 전: 항목 비교 / 선택 후: 그 항목의 월별 추이 (기간이 짧으면 직전 6개월) 또는 서비스 비교
+  for(const k of sa) if(!items.includes(k)) items.push(k); // 기간을 바꿔 데이터가 없어져도 해제할 수 있게
+  const on=items.filter(i=>sa.includes(i)), svcs={}; if(multi) for(const i of on) svcs[i]=dashSvcs(dim,i,base,S[i]||[]);
+  // 선택 전: 항목 비교 / 선택 후: 고른 항목 합계의 월별 추이 (기간이 짧으면 직전 6개월) 또는 서비스 비교
   let data;
   if(cmp){
-    const gs=dashGroup(a,b,r=>r.svc,f);
-    data=Object.keys(gs).map(i=>({n:i,lab:i,o:gs[i]})).sort((x,y)=>(x.n===DASH_ETC)-(y.n===DASH_ETC)||y.o.teu-x.o.teu);
+    const gs=dashGroup(a,b,r=>r.svc,f), o=[...new Set(on.flatMap(i=>svcs[i]))];
+    data=o.filter(i=>gs[i]).sort((x,y)=>(x===DASH_ETC)-(y===DASH_ETC)).map(i=>({n:i,lab:i,o:gs[i]}));
   }else if(sel){
     let ms=dMonths(a,b); const inP=new Set(ms); if(ms.length<3) ms=dMonths(dYm(+b.slice(0,4),+b.slice(5,7)-5)+'-01',b);
     const gm=dashGroup(ms[0]+'-01',dashEnd(ms[ms.length-1]),r=>r.ym||r.d.slice(0,7),f);
     data=ms.map(m=>({n:m,lab:+m.slice(5)+'월',out:!inP.has(m),o:gm[m]||{teu:0,amt:0,tgt:0,bsa:0,tamt:0}}));
   }else data=items.filter(i=>g[i]).map(i=>({n:i,lab:i,o:g[i]}));
   const el=document.getElementById('ds-'+dim), top=(el.querySelector('.ds-pick')||{}).scrollTop||0;
-  const what=sel&&sel+(sub.length?' › '+(sub.length>4?sub.slice(0,4).join('·')+` 외 ${sub.length-4}개`:sub.join('·')):'')+(cmp?' 서비스 비교':(sub.length>1?' 합계':'')+' 월별 추이');
-  const svcBox=svcs.length?`<div class="ds-svc" role="group" aria-label="${dEsc(sel)} 서비스 선택">${sub.length?`<button class="clr" data-dim="${dim}:s" data-v="" onclick="dashPick(this)">${sub.length}개 선택 · 해제</button>`:''}${svcs.map(i=>`<label class="ds-chk"><input type="checkbox" ${sub.includes(i)?'checked':''} data-dim="${dim}:s" data-v="${dEsc(i)}" onchange="dashPick(this)">${dEsc(i)}</label>`).join('')}</div>`:'';
-  el.innerHTML=`<h2>${title}${dim==='team'?'':`<select aria-label="${title} 팀 선택" onchange="dashSecTeam('${dim}',this.value)">${['',...DASH_RULE.teams].map(t=>`<option value="${dEsc(t)}"${t===tm?' selected':''}>${dEsc(t||'전체 팀')}</option>`).join('')}</select>`}${svcs.length?`<span class="ds-seg sm" role="group" aria-label="${title} 그래프 기준">${[[0,'월별 추이'],[1,'서비스 비교']].map(([k,t])=>`<button class="${cmp==k?'on':''}" aria-pressed="${cmp==k}" onclick="dashCmp('${dim}',${k})">${t}</button>`).join('')}</span>`:''}<small>${dEsc(what)}</small></h2><div class="ds-grid">
-    <div class="ds-card ds-pick" role="group" aria-label="${title} 선택">${['',...items].map(i=>{const on=sel===i; return `<button class="${on?'on':''}" aria-pressed="${on}" data-dim="${dim}" data-v="${dEsc(i)}" onclick="dashPick(this)">${dEsc(i||'전체')}${i&&dim!=='team'?`<i aria-hidden="true">${on?'▾':'▸'}</i>`:''}</button>${i&&on?svcBox:''}`}).join('')}</div>
-    ${DASH_M.map(m=>dashCard(dim,m,data,tot,prev,cmp?'':sel,cmp?dim+':s':dim)).join('')}</div>`;
+  const short=x=>x.length>4?x.slice(0,4).join('·')+` 외 ${x.length-4}개`:x.join('·');
+  const what=sel&&on.map(i=>i+((S[i]||[]).length?`(${short(S[i])})`:'')).join(' + ')+(cmp?' 서비스 비교':(on.length>1||on.some(i=>(S[i]||[]).length>1)?' 합계':'')+' 월별 추이');
+  const svcBox=i=>{
+    const x=S[i]||[], P=dashOrder(dim,i).ports; if(!svcs[i].length) return '';
+    return `<div class="ds-svc" role="group" aria-label="${dEsc(i)} 서비스 선택">${x.length?`<button class="clr" data-dim="${dim}:s:${dEsc(i)}" data-v="" onclick="dashPick(this)">${x.length}개 선택 · 해제</button>`:''}${svcs[i].map(v=>{const p=(P[v]||[]).map(y=>y[0]); return `<label class="ds-chk"${p.length?` title="${dEsc(v+' · '+p.join(', '))}"`:''}><input type="checkbox" ${x.includes(v)?'checked':''} data-dim="${dim}:s:${dEsc(i)}" data-v="${dEsc(v)}" onchange="dashPick(this)"><span>${dEsc(v)}</span><small>${dEsc(p.slice(0,3).map(y=>y.slice(2)).join('·'))}</small></label>`}).join('')}</div>`;
+  };
+  const btn=(i,o)=>`<button class="${o?'on':''}" aria-pressed="${o}" data-dim="${dim}" data-v="${dEsc(i)}" onclick="dashPick(this)">${dEsc(i||'전체')}</button>`;
+  el.innerHTML=`<h2>${title}${multi?`<select aria-label="${title} 팀 선택" onchange="dashSecTeam('${dim}',this.value)">${['',...DASH_RULE.teams].map(t=>`<option value="${dEsc(t)}"${t===tm?' selected':''}>${dEsc(t||'전체 팀')}</option>`).join('')}</select>`:''}${multi&&sel?`<span class="ds-seg sm" role="group" aria-label="${title} 그래프 기준">${[[0,'월별 추이'],[1,'서비스 비교']].map(([k,t])=>`<button class="${cmp==k?'on':''}" aria-pressed="${cmp==k}" onclick="dashCmp('${dim}',${k})">${t}</button>`).join('')}</span>`:''}<small>${dEsc(what)}</small></h2><div class="ds-grid">
+    <div class="ds-card ds-pick" role="group" aria-label="${title} 선택">${btn('',!sel)}${items.map(i=>multi
+      ?`<label class="ds-chk it"><input type="checkbox" ${sa.includes(i)?'checked':''} data-dim="${dim}" data-v="${dEsc(i)}" onchange="dashPick(this)"><span>${dEsc(i)}</span><i aria-hidden="true">${sa.includes(i)?'▾':'▸'}</i></label>${sa.includes(i)?svcBox(i):''}`
+      :btn(i,sel===i)).join('')}</div>
+    ${DASH_M.map(m=>dashCard(dim,m,data,tot,prev,cmp?'':sel,cmp?dim+':b':dim)).join('')}</div>`;
   el.querySelector('.ds-pick').scrollTop=top;
 }
 function dashCard(dim,m,data,tot,prev,sel,pick){
@@ -3485,17 +3526,15 @@ function dashTable(m,data,tot,sel){
   return `<table class="ds-tbl"><tr><th>${sel?'월':'항목'}</th>${C.map(c=>`<th>${c[0]}</th>`).join('')}</tr>${data.map(x=>`<tr><td>${dEsc(sel?x.n:x.lab)}</td>${C.map(c=>`<td>${c[1](x.o)}</td>`).join('')}</tr>`).join('')}<tr class="sum"><td>${sel?'선택 기간':'합계'}</td>${C.map(c=>`<td>${c[1](tot)}</td>`).join('')}</tr></table>`;
 }
 function dashPick(b){
-  const [k,isSvc]=b.dataset.dim.split(':'), v=b.dataset.v;
-  if(isSvc){
-    const x=dash.sub[k];
-    if(b.type==='checkbox') dash.sub[k]=x.includes(v)?x.filter(i=>i!==v):[...x,v];
-    else{ dash.sub[k]=v?[v]:[]; if(v) dash.cmp[k]=0; } // 서비스 비교 막대를 누르면 그 서비스의 월별 추이로
-  }else{
-    dash.sel[k]=dash.sel[k]===v?'':v;
-    if(k==='team') for(const d in dash.st) dash.st[d]=dash.sel.team; else{ dash.sub[k]=[]; if(!dash.sel[k]) dash.cmp[k]=0; }
-  }
+  const [k,kind,item]=b.dataset.dim.split(':'), v=b.dataset.v, tog=(a,x)=>a.includes(x)?a.filter(i=>i!==x):[...a,x];
+  if(kind==='s') dash.sub[k][item]=v?tog(dash.sub[k][item]||[],v):[];
+  else if(kind==='b'){ // 서비스 비교 막대를 누르면 그 서비스의 월별 추이로
+    const tm=dash.st[k], own=dash.sel[k].filter(i=>dashSvcs(k,i,r=>!tm||r.team===tm,[]).includes(v)&&(!(dash.sub[k][i]||[]).length||dash.sub[k][i].includes(v)));
+    dash.sel[k]=own; dash.sub[k]=Object.fromEntries(own.map(i=>[i,[v]])); dash.cmp[k]=0;
+  }else if(k==='team'){ dash.sel.team=dash.sel.team===v?'':v; for(const d in dash.st) dash.st[d]=dash.sel.team; }
+  else{ dash.sel[k]=v?tog(dash.sel[k],v):[]; if(!v) dash.sub[k]={}; else delete dash.sub[k][v]; if(!dash.sel[k].length) dash.cmp[k]=0; }
   dashTipHide(); (k==='team'?DASH_D:DASH_D.filter(d=>d[0]===k)).forEach(dashSection);
-  const fv=isSvc?v:dash.sel[k], fd=isSvc&&v?k+':s':k, n=[...document.querySelectorAll(`#ds-${k} .ds-pick [data-v]`)].find(x=>x.dataset.dim===fd&&x.dataset.v===(isSvc&&!v?dash.sel[k]:fv)); if(n) n.focus({preventScroll:true});
+  const fd=kind==='s'&&v?b.dataset.dim:k, fv=kind==='s'?(v||item):kind==='b'?dash.sel[k][0]:k==='team'?dash.sel.team:v, n=[...document.querySelectorAll(`#ds-${k} .ds-pick [data-v]`)].find(x=>x.dataset.dim===fd&&x.dataset.v===fv); if(n) n.focus({preventScroll:true});
 }
 function dashCmp(dim,v){ dash.cmp[dim]=v; dashTipHide(); dashSection(DASH_D.find(d=>d[0]===dim)); }
 /* 섹션별 팀 선택: 팀별에서 팀을 누르면 구간별·국가별이 그 팀으로 맞춰지고, 그 뒤엔 섹션마다 따로 바꿀 수 있다 */
